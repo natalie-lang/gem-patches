@@ -1,0 +1,92 @@
+--- a/lib/rexml/xpath_parser.rb
++++ b/lib/rexml/xpath_parser.rb
+@@ -10,42 +10,21 @@
+ 
+ module REXML
+   module DClonable
+-    refine Object do
+-      # provides a unified +clone+ operation, for REXML::XPathParser
+-      # to use across multiple Object types
+-      def dclone
+-        clone
+-      end
+-    end
+-    refine Symbol do
+-      # provides a unified +clone+ operation, for REXML::XPathParser
+-      # to use across multiple Object types
+-      def dclone ; self ; end
+-    end
+-    refine Integer do
+-      # provides a unified +clone+ operation, for REXML::XPathParser
+-      # to use across multiple Object types
+-      def dclone ; self ; end
+-    end
+-    refine Float do
+-      # provides a unified +clone+ operation, for REXML::XPathParser
+-      # to use across multiple Object types
+-      def dclone ; self ; end
+-    end
+-    refine Array do
+-      # provides a unified +clone+ operation, for REXML::XPathParser
+-      # to use across multiple Object+ types
+-      def dclone
+-        klone = self.clone
+-        klone.clear
+-        self.each{|v| klone << v.dclone}
+-        klone
++    def self.copy(value)
++      case value
++      when Symbol, Integer, Float
++        value
++      when Array
++        copy = value.clone
++        copy.clear
++        value.each { |item| copy << self.copy(item) }
++        copy
++      else
++        value.clone
+       end
+     end
+   end
+ end
+-
+-using REXML::DClonable
+ 
+ module REXML
+   # You don't want to use this class.  Really.  Use XPath, which is a wrapper
+@@ -342,7 +321,7 @@
+             target_context[:node]  = node
+             target_context[:position] = 1
+           end
+-          args = arguments.dclone.collect do |arg|
++          args = DClonable.copy(arguments).collect do |arg|
+             expr(arg, nodeset, target_context)
+           end
+           @functions.context = target_context
+@@ -659,7 +638,7 @@
+           tester = -> (node) do
+             original_tester.call(node) &&
+             pre_predicates.all? do |predicate_expr|
+-              evaluate_predicate(predicate_expr.dclone, [[node]]).flatten.size == 1
++              evaluate_predicate(DClonable.copy(predicate_expr), [[node]]).flatten.size == 1
+             end
+           end
+         end
+@@ -674,7 +653,7 @@
+         end
+ 
+         (complex_predicates || post_predicates).each do |predicate_expr|
+-          nodesets = evaluate_predicate(predicate_expr.dclone, nodesets)
++          nodesets = evaluate_predicate(DClonable.copy(predicate_expr), nodesets)
+         end
+         nodes = Set.new.compare_by_identity
+         nodesets.each do |nodeset|
+@@ -774,7 +753,7 @@
+         nodeset.each.with_index(1) do |node, position|
+           subcontext[:node] = node
+           subcontext[:position] = position
+-          result = expr(expression.dclone, [node], subcontext)
++          result = expr(DClonable.copy(expression), [node], subcontext)
+           trace(:predicate_evaluate, expression, node, subcontext, result) if @debug
+           if result.kind_of? Numeric
+             if result == position
