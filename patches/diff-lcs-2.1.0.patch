@@ -1,0 +1,60 @@
+--- a/lib/diff/lcs/block.rb
++++ b/lib/diff/lcs/block.rb
+@@ -28,15 +28,7 @@
+   def diff_size = insert.size - remove.size
+ 
+   def op
+-    case [remove, insert]
+-    # Unchanged
+-    in [[], []] then "^"
+-    # Delete
+-    in [_, []] then "-"
+-    # Insert
+-    in [[], _] then "+"
+-    # Conflict
+-    in [_, _] then "!"
+-    end
++    return remove.empty? ? "^" : "-" if insert.empty?
++    remove.empty? ? "+" : "!"
+   end
+ end
+--- a/lib/diff/lcs/change.rb
++++ b/lib/diff/lcs/change.rb
+@@ -63,15 +63,28 @@
+   private def member_names = MEMBERS
+ 
+   def self.from_a(arr)
+-    case arr
+-    in [action, [old_position, old_element], [new_position, new_element]]
+-      Diff::LCS::ContextChange[action, old_position, old_element, new_position, new_element]
+-    in [action, position, element]
+-      new(action, position, element)
+-    else
+-      fail "Invalid change array format provided."
+-    end
+-  end
++    values = deconstructed_array(arr)
++    fail "Invalid change array format provided." unless values && values.length == 3
++
++    action, position, element = values
++    old = deconstructed_array(position)
++    if old && old.length == 2
++      replacement = deconstructed_array(element)
++      if replacement && replacement.length == 2
++        return Diff::LCS::ContextChange[action, old[0], old[1], replacement[0], replacement[1]]
++      end
++    end
++    new(action, position, element)
++  end
++
++  def self.deconstructed_array(value)
++    return unless value.respond_to?(:deconstruct)
++
++    result = value.deconstruct
++    raise TypeError, "deconstruct must return Array" unless Array === result
++    result
++  end
++  private_class_method :deconstructed_array
+ 
+   include Comparable
+ 
