@@ -1,0 +1,53 @@
+name: Check gem patches
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: check-gem-patches
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: master
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: '4.0'
+      - name: Check unmapped releases
+        run: ruby scripts/check_patches.rb "$RUNNER_TEMP/patch-failures.json"
+      - name: Publish matching patch mappings
+        run: |
+          if git diff --quiet -- index.json; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.json
+          git commit -m 'Map patches to new gem releases'
+          git push origin master
+      - name: Open issues for patches that need updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          failures="$RUNNER_TEMP/patch-failures.json"
+          if jq -e 'length == 0' "$failures" >/dev/null; then
+            exit 0
+          fi
+          titles=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=all&per_page=100" --jq '.[].title')
+          jq -r '.[] | [.name, .version] | @tsv' "$failures" |
+            while IFS=$'\t' read -r name version; do
+              title="Update the Natalie patch for $name $version"
+              if ! grep -Fxq -- "$title" <<< "$titles"; then
+                gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body \
+                  "None of the existing patches applied to [the $name $version release](https://rubygems.org/gems/$name/versions/$version). See the [workflow log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) for patch output."
+              fi
+            done

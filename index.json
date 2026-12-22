@@ -1,0 +1,21 @@
+{
+  "sinatra": {
+    "minimum_version": "4.0.0",
+    "versions": {
+      "4.0.0": "sinatra-4.2.2.patch",
+      "4.0.1": "sinatra-4.2.2.patch",
+      "4.1.0": "sinatra-4.2.2.patch",
+      "4.1.1": "sinatra-4.2.2.patch",
+      "4.2.0": "sinatra-4.2.2.patch",
+      "4.2.1": "sinatra-4.2.2.patch",
+      "4.2.2": "sinatra-4.2.2.patch"
+    }
+  },
+  "tilt": {
+    "minimum_version": "2.9.0",
+    "versions": {
+      "2.9.0": "tilt-2.10.0.patch",
+      "2.10.0": "tilt-2.10.0.patch"
+    }
+  }
+}
