@@ -1,0 +1,105 @@
+--- a/lib/active_model.rb
++++ b/lib/active_model.rb
+@@ -32,51 +32,54 @@
+ module ActiveModel
+   extend ActiveSupport::Autoload
+ 
+-  autoload :Access
+-  autoload :API
+-  autoload :Attribute
+-  autoload :Attributes
+-  autoload :AttributeAssignment
+-  autoload :AttributeMethods
+-  autoload :AttributeRegistration
++  autoload :Access, "active_model/access"
++  autoload :API, "active_model/api"
++  autoload :Attribute, "active_model/attribute"
++  autoload :Attributes, "active_model/attributes"
++  autoload :AttributeAssignment, "active_model/attribute_assignment"
++  autoload :AttributeMethods, "active_model/attribute_methods"
++  autoload :AttributeRegistration, "active_model/attribute_registration"
+   autoload :BlockValidator, "active_model/validator"
+-  autoload :Callbacks
+-  autoload :Conversion
+-  autoload :Dirty
++  autoload :Callbacks, "active_model/callbacks"
++  autoload :Conversion, "active_model/conversion"
++  autoload :Dirty, "active_model/dirty"
+   autoload :EachValidator, "active_model/validator"
+-  autoload :ForbiddenAttributesProtection
+-  autoload :Lint
+-  autoload :Model
++  autoload :ForbiddenAttributesProtection, "active_model/forbidden_attributes_protection"
++  autoload :Lint, "active_model/lint"
++  autoload :Model, "active_model/model"
+   autoload :Name, "active_model/naming"
+-  autoload :Naming
+-  autoload :SecurePassword
+-  autoload :Serialization
+-  autoload :Translation
+-  autoload :Type
+-  autoload :Validations
+-  autoload :Validator
++  autoload :Naming, "active_model/naming"
++  autoload :SecurePassword, "active_model/secure_password"
++  autoload :Serialization, "active_model/serialization"
++  autoload :Translation, "active_model/translation"
++  autoload :Type, "active_model/type"
++  autoload :Validations, "active_model/validations"
++  autoload :Validator, "active_model/validator"
+ 
+   module Attributes
+     extend ActiveSupport::Autoload
+ 
+-    autoload :Normalization
++    autoload :Normalization, "active_model/attributes/normalization"
+   end
+ 
+   eager_autoload do
+-    autoload :Errors
+-    autoload :Error
++    autoload :Errors, "active_model/errors"
++    autoload :Error, "active_model/error"
+     autoload :RangeError, "active_model/errors"
+     autoload :StrictValidationFailed, "active_model/errors"
+     autoload :UnknownAttributeError, "active_model/errors"
+     autoload :ValidationError, "active_model/validations"
+   end
+ 
++  @_eagerloaded_constants = Array(@_eagerloaded_constants) | %i[Errors Error RangeError StrictValidationFailed UnknownAttributeError ValidationError]
++
+   module Serializers
+     extend ActiveSupport::Autoload
+ 
+     eager_autoload do
+-      autoload :JSON
++      autoload :JSON, "active_model/serializers/json"
+     end
++    @_eagerloaded_constants = Array(@_eagerloaded_constants) | %i[JSON]
+   end
+ 
+   def self.eager_load!
+--- a/lib/active_model/validations.rb
++++ b/lib/active_model/validations.rb
+@@ -495,4 +495,20 @@
+   end
+ end
+ 
+-Dir[File.expand_path("validations/*.rb", __dir__)].each { |file| require file }
++require_relative "validations/absence"
++require_relative "validations/acceptance"
++require_relative "validations/callbacks"
++require_relative "validations/clusivity"
++require_relative "validations/comparability"
++require_relative "validations/comparison"
++require_relative "validations/confirmation"
++require_relative "validations/exclusion"
++require_relative "validations/format"
++require_relative "validations/helper_methods"
++require_relative "validations/inclusion"
++require_relative "validations/length"
++require_relative "validations/numericality"
++require_relative "validations/presence"
++require_relative "validations/resolve_value"
++require_relative "validations/validates"
++require_relative "validations/with"

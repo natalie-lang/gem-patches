@@ -1,4 +1,16 @@
 {
+  "activemodel": {
+    "minimum_version": "8.1.4.1",
+    "patches": [
+      {
+        "file": "activemodel-8.1.4.1.patch",
+        "versions": [
+          "= 8.1.4.1"
+        ]
+      }
+    ],
+    "checked_through": "2026-11-04T02:47:08.471Z"
+  },
   "activesupport": {
     "minimum_version": "8.1.4.1",
     "patches": [
