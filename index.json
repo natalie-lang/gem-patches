@@ -1,4 +1,16 @@
 {
+  "activesupport": {
+    "minimum_version": "8.1.4.1",
+    "patches": [
+      {
+        "file": "activesupport-8.1.4.1.patch",
+        "versions": [
+          "= 8.1.4.1"
+        ]
+      }
+    ],
+    "checked_through": "2026-11-04T02:47:05.182Z"
+  },
   "concurrent-ruby": {
     "minimum_version": "1.2.3",
     "patches": [

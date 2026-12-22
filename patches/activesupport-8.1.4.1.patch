@@ -1,0 +1,161 @@
+--- a/lib/active_support.rb
++++ b/lib/active_support.rb
+@@ -36,64 +36,72 @@
+ module ActiveSupport
+   extend ActiveSupport::Autoload
+ 
+-  autoload :Concern
+-  autoload :CodeGenerator
+-  autoload :ActionableError
+-  autoload :Configurable
+-  autoload :ConfigurationFile
+-  autoload :ContinuousIntegration
+-  autoload :CurrentAttributes
+-  autoload :Dependencies
+-  autoload :DescendantsTracker
+-  autoload :Editor
+-  autoload :ExecutionWrapper
+-  autoload :Executor
+-  autoload :ErrorReporter
+-  autoload :EventReporter
+-  autoload :FileUpdateChecker
+-  autoload :EventedFileUpdateChecker
+-  autoload :ForkTracker
+-  autoload :LogSubscriber
+-  autoload :StructuredEventSubscriber
+-  autoload :IsolatedExecutionState
+-  autoload :Notifications
+-  autoload :Reloader
+-  autoload :SecureCompareRotator
++  autoload :Concern, "active_support/concern"
++  autoload :CodeGenerator, "active_support/code_generator"
++  autoload :ActionableError, "active_support/actionable_error"
++  autoload :Configurable, "active_support/configurable"
++  autoload :ConfigurationFile, "active_support/configuration_file"
++  autoload :ContinuousIntegration, "active_support/continuous_integration"
++  autoload :CurrentAttributes, "active_support/current_attributes"
++  autoload :Dependencies, "active_support/dependencies"
++  autoload :DescendantsTracker, "active_support/descendants_tracker"
++  autoload :Editor, "active_support/editor"
++  autoload :ExecutionWrapper, "active_support/execution_wrapper"
++  autoload :Executor, "active_support/executor"
++  autoload :ErrorReporter, "active_support/error_reporter"
++  autoload :EventReporter, "active_support/event_reporter"
++  autoload :FileUpdateChecker, "active_support/file_update_checker"
++  autoload :EventedFileUpdateChecker, "active_support/evented_file_update_checker"
++  autoload :ForkTracker, "active_support/fork_tracker"
++  autoload :LogSubscriber, "active_support/log_subscriber"
++  autoload :StructuredEventSubscriber, "active_support/structured_event_subscriber"
++  autoload :IsolatedExecutionState, "active_support/isolated_execution_state"
++  autoload :Notifications, "active_support/notifications"
++  autoload :Reloader, "active_support/reloader"
++  autoload :SecureCompareRotator, "active_support/secure_compare_rotator"
+ 
+   eager_autoload do
+-    autoload :BacktraceCleaner
+-    autoload :Benchmark
+-    autoload :Benchmarkable
+-    autoload :Cache
+-    autoload :Callbacks
+-    autoload :ClassAttribute
+-    autoload :Deprecation
+-    autoload :Delegation
+-    autoload :Digest
+-    autoload :ExecutionContext
+-    autoload :Gzip
+-    autoload :Inflector
+-    autoload :JSON
+-    autoload :KeyGenerator
+-    autoload :MessageEncryptor
+-    autoload :MessageEncryptors
+-    autoload :MessageVerifier
+-    autoload :MessageVerifiers
+-    autoload :Multibyte
+-    autoload :NumberHelper
+-    autoload :OptionMerger
+-    autoload :OrderedHash
+-    autoload :OrderedOptions
+-    autoload :StringInquirer
+-    autoload :EnvironmentInquirer
+-    autoload :TaggedLogging
+-    autoload :XmlMini
+-    autoload :ArrayInquirer
++    autoload :BacktraceCleaner, "active_support/backtrace_cleaner"
++    autoload :Benchmark, "active_support/benchmark"
++    autoload :Benchmarkable, "active_support/benchmarkable"
++    autoload :Cache, "active_support/cache"
++    autoload :Callbacks, "active_support/callbacks"
++    autoload :ClassAttribute, "active_support/class_attribute"
++    autoload :Deprecation, "active_support/deprecation"
++    autoload :Delegation, "active_support/delegation"
++    autoload :Digest, "active_support/digest"
++    autoload :ExecutionContext, "active_support/execution_context"
++    autoload :Gzip, "active_support/gzip"
++    autoload :Inflector, "active_support/inflector"
++    autoload :JSON, "active_support/json"
++    autoload :KeyGenerator, "active_support/key_generator"
++    autoload :MessageEncryptor, "active_support/message_encryptor"
++    autoload :MessageEncryptors, "active_support/message_encryptors"
++    autoload :MessageVerifier, "active_support/message_verifier"
++    autoload :MessageVerifiers, "active_support/message_verifiers"
++    autoload :Multibyte, "active_support/multibyte"
++    autoload :NumberHelper, "active_support/number_helper"
++    autoload :OptionMerger, "active_support/option_merger"
++    autoload :OrderedHash, "active_support/ordered_hash"
++    autoload :OrderedOptions, "active_support/ordered_options"
++    autoload :StringInquirer, "active_support/string_inquirer"
++    autoload :EnvironmentInquirer, "active_support/environment_inquirer"
++    autoload :TaggedLogging, "active_support/tagged_logging"
++    autoload :XmlMini, "active_support/xml_mini"
++    autoload :ArrayInquirer, "active_support/array_inquirer"
+   end
++  @_eagerloaded_constants = Array(@_eagerloaded_constants) | %i[
++    BacktraceCleaner Benchmark Benchmarkable Cache Callbacks
++    ClassAttribute Deprecation Delegation Digest ExecutionContext
++    Gzip Inflector JSON KeyGenerator MessageEncryptor
++    MessageEncryptors MessageVerifier MessageVerifiers Multibyte NumberHelper
++    OptionMerger OrderedHash OrderedOptions StringInquirer EnvironmentInquirer
++    TaggedLogging XmlMini ArrayInquirer
++  ]
+ 
+-  autoload :Rescuable
++  autoload :Rescuable, "active_support/rescuable"
+   autoload :SafeBuffer, "active_support/core_ext/string/output_safety"
+-  autoload :TestCase
++  autoload :TestCase, "active_support/test_case"
+ 
+   def self.eager_load!
+     super
+--- a/lib/active_support/number_helper.rb
++++ b/lib/active_support/number_helper.rb
+@@ -27,16 +27,20 @@
+     extend ActiveSupport::Autoload
+ 
+     eager_autoload do
+-      autoload :NumberConverter
+-      autoload :RoundingHelper
+-      autoload :NumberToRoundedConverter
+-      autoload :NumberToDelimitedConverter
+-      autoload :NumberToHumanConverter
+-      autoload :NumberToHumanSizeConverter
+-      autoload :NumberToPhoneConverter
+-      autoload :NumberToCurrencyConverter
+-      autoload :NumberToPercentageConverter
+-    end
++      autoload :NumberConverter, "active_support/number_helper/number_converter"
++      autoload :RoundingHelper, "active_support/number_helper/rounding_helper"
++      autoload :NumberToRoundedConverter, "active_support/number_helper/number_to_rounded_converter"
++      autoload :NumberToDelimitedConverter, "active_support/number_helper/number_to_delimited_converter"
++      autoload :NumberToHumanConverter, "active_support/number_helper/number_to_human_converter"
++      autoload :NumberToHumanSizeConverter, "active_support/number_helper/number_to_human_size_converter"
++      autoload :NumberToPhoneConverter, "active_support/number_helper/number_to_phone_converter"
++      autoload :NumberToCurrencyConverter, "active_support/number_helper/number_to_currency_converter"
++      autoload :NumberToPercentageConverter, "active_support/number_helper/number_to_percentage_converter"
++    end
++    @_eagerloaded_constants = Array(@_eagerloaded_constants) | %i[
++      NumberConverter RoundingHelper NumberToRoundedConverter NumberToDelimitedConverter NumberToHumanConverter
++      NumberToHumanSizeConverter NumberToPhoneConverter NumberToCurrencyConverter NumberToPercentageConverter
++    ]
+ 
+     extend self
+ 
