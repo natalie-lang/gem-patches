@@ -1,0 +1,28 @@
+--- a/lib/concurrent-ruby/concurrent/synchronization/mutex_lockable_object.rb
++++ b/lib/concurrent-ruby/concurrent/synchronization/mutex_lockable_object.rb
+@@ -1,4 +1,5 @@
+ require 'concurrent/synchronization/abstract_lockable_object'
++require 'monitor'
+ 
+ module Concurrent
+   module Synchronization
+--- a/lib/concurrent-ruby/concurrent/collection/map/synchronized_map_backend.rb
++++ b/lib/concurrent-ruby/concurrent/collection/map/synchronized_map_backend.rb
+@@ -1,4 +1,5 @@
+ require 'concurrent/collection/map/non_concurrent_map_backend'
++require 'monitor'
+ 
+ module Concurrent
+ 
+@@ -11,9 +12,8 @@
+       def initialize(*args, &block)
+         super
+ 
+-        # WARNING: Mutex is a non-reentrant lock, so the synchronized methods are
+-        # not allowed to call each other.
+-        @mutex = Mutex.new
++        # A default proc can write to the map while resolving a missing key.
++        @mutex = Monitor.new
+       end
+ 
+       def [](key)

@@ -1,4 +1,17 @@
 {
+  "concurrent-ruby": {
+    "minimum_version": "1.2.3",
+    "patches": [
+      {
+        "file": "concurrent-ruby-1.2.3.patch",
+        "versions": [
+          ">= 1.2.3",
+          "<= 1.3.8"
+        ]
+      }
+    ],
+    "checked_through": "2026-07-19T13:35:54.097Z"
+  },
   "sinatra": {
     "minimum_version": "2.0.2",
     "patches": [
