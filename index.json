@@ -25,6 +25,18 @@
     ],
     "checked_through": "2025-12-03T16:27:55.340Z"
   },
+  "json": {
+    "minimum_version": "3.3.1",
+    "patches": [
+      {
+        "file": "json-3.3.1.patch",
+        "versions": [
+          "= 3.3.1"
+        ]
+      }
+    ],
+    "checked_through": "2026-12-16T12:31:02.083Z"
+  },
   "sinatra": {
     "minimum_version": "2.0.2",
     "patches": [

@@ -1,0 +1,13 @@
+diff --git a/ext/json/ext/generator/natalie.requires b/ext/json/ext/generator/natalie.requires
+new file mode 100644
+--- /dev/null
++++ b/ext/json/ext/generator/natalie.requires
+@@ -0,0 +1,2 @@
++json/common
++json/ext/generator/state
+diff --git a/ext/json/ext/parser/natalie.requires b/ext/json/ext/parser/natalie.requires
+new file mode 100644
+--- /dev/null
++++ b/ext/json/ext/parser/natalie.requires
+@@ -0,0 +1 @@
++json/common
