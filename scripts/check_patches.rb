@@ -3,6 +3,7 @@ require 'json'
 require 'open-uri'
 require 'open3'
 require 'rubygems/package'
+require 'time'
 require 'tmpdir'
 
 def fetch(path)
@@ -32,31 +33,54 @@ def check_release(name, release, candidates)
   end
 end
 
+def patch_ranges(matches)
+  matches
+    .chunk { |_, filename| filename }
+    .map do |filename, releases|
+      first = releases.first.first
+      last = releases.last.first
+      versions = first == last ? ["= #{first}"] : [">= #{first}", "<= #{last}"]
+      { 'file' => filename, 'versions' => versions }
+    end
+end
+
 failures_file = File.expand_path(ARGV.fetch(0))
 Dir.chdir(File.expand_path('..', __dir__)) do
   index = JSON.parse(File.read('index.json'))
   failures = []
   index.each do |name, entry|
     minimum = Gem::Version.new(entry.fetch('minimum_version'))
-    versions = entry.fetch('versions')
-    # Only try patches already associated with this gem. Keep that order stable
-    # throughout the run, even as new releases get mapped.
-    candidates = versions.sort_by { |version, _| Gem::Version.new(version) }.reverse.map(&:last).uniq
-    versions_api = JSON.parse(fetch("api/v1/versions/#{name}.json"))
-    versions_api.each do |release|
-      next unless release.fetch('platform') == 'ruby' && !release.fetch('prerelease')
-
-      version = release.fetch('number')
-      next if versions.key?(version) || Gem::Version.new(version) < minimum
-
-      filename = check_release(name, release, candidates)
-      if filename
-        versions[version] = filename
-      else
-        failures << { name: name, version: version }
-      end
+    patches = entry.fetch('patches')
+    requirements = patches.to_h { |patch| [patch, Gem::Requirement.new(patch.fetch('versions'))] }
+    candidates = patches.reverse.map { |patch| patch.fetch('file') }.uniq
+    checked_through = entry['checked_through'] && Time.iso8601(entry['checked_through'])
+    releases = JSON.parse(fetch("api/v1/versions/#{name}.json")).select do |release|
+      release.fetch('platform') == 'ruby' &&
+        !release.fetch('prerelease') &&
+        Gem::Version.new(release.fetch('number')) >= minimum
     end
-    entry['versions'] = versions.sort_by { |version, _| Gem::Version.new(version) }.to_h
+    next if releases.empty?
+
+    checked_new_release = false
+    matches = releases.sort_by { |release| Gem::Version.new(release.fetch('number')) }.map do |release|
+      number = release.fetch('number')
+      version = Gem::Version.new(number)
+      mapped_patch = requirements.find { |_, requirement| requirement.satisfied_by?(version) }&.first
+      if mapped_patch && checked_through && Time.iso8601(release.fetch('created_at')) <= checked_through
+        next [number, mapped_patch.fetch('file')]
+      end
+
+      checked_new_release = true
+      ordered_candidates = mapped_patch ? [mapped_patch.fetch('file'), *candidates].uniq : candidates
+      filename = check_release(name, release, ordered_candidates)
+      failures << { name: name, version: number } unless filename
+      [number, filename]
+    end
+
+    if checked_new_release
+      entry['patches'] = patch_ranges(matches)
+      entry['checked_through'] = releases.map { |release| release.fetch('created_at') }.max_by { |date| Time.iso8601(date) }
+    end
   end
 
   File.write(failures_file, JSON.generate(failures))
