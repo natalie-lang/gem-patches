@@ -1,7 +1,11 @@
 require_relative 'check_patches'
 
 index = JSON.parse(File.read(File.expand_path('../index.json', __dir__)))
-index.each { |name, entry| validate_patches(name, entry.fetch('patches')) }
+index.each do |name, entry|
+  patches = entry.fetch('patches')
+  validate_patches(name, patches)
+  patches.each { |patch| raise "Missing watch_files for #{patch.fetch('file')}" unless patch.key?('watch_files') }
+end
 
 def patch(file, natalie = nil)
   entry = { 'file' => file, 'versions' => ['= 1.0'] }

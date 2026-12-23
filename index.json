@@ -23,7 +23,15 @@
         "file": "actionpack-8.1.4.1.patch",
         "versions": [
           "= 8.1.4.1"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "8.1.4.1",
+          "globs": [
+            "lib/abstract_controller/**/*.rb",
+            "lib/action_controller/**/*.rb",
+            "lib/action_dispatch/**/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -34,7 +42,13 @@
         "file": "actionview-8.1.4.1.patch",
         "versions": [
           "= 8.1.4.1"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "8.1.4.1",
+          "globs": [
+            "lib/action_view/**/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -45,7 +59,13 @@
         "file": "activejob-8.1.4.1.patch",
         "versions": [
           "= 8.1.4.1"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "8.1.4.1",
+          "globs": [
+            "lib/active_job/**/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -60,7 +80,7 @@
         "watch_files": {
           "reviewed_version": "8.1.4.1",
           "globs": [
-            "lib/active_model/validations/*.rb"
+            "lib/active_model/**/*.rb"
           ]
         }
       }
@@ -74,7 +94,13 @@
         "file": "activerecord-8.1.4.1.patch",
         "versions": [
           "= 8.1.4.1"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "8.1.4.1",
+          "globs": [
+            "lib/active_record/**/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -85,7 +111,13 @@
         "file": "activestorage-8.1.4.1.patch",
         "versions": [
           "= 8.1.4.1"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "8.1.4.1",
+          "globs": [
+            "lib/active_storage/**/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -96,7 +128,13 @@
         "file": "activesupport-8.1.4.1.patch",
         "versions": [
           "= 8.1.4.1"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "8.1.4.1",
+          "globs": [
+            "lib/active_support/**/*.rb"
+          ]
+        }
       }
     ],
     "checked_through": "2026-11-04T02:47:05.182Z"
@@ -112,9 +150,7 @@
         "watch_files": {
           "reviewed_version": "1.1.3",
           "globs": [
-            "lib/coderay/scanners/*.rb",
-            "lib/coderay/encoders/*.rb",
-            "lib/coderay/styles/*.rb"
+            "lib/coderay/**/*.rb"
           ]
         }
       }
@@ -128,7 +164,14 @@
         "versions": [
           ">= 1.2.3",
           "<= 1.3.8"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "1.3.8",
+          "globs": [
+            "lib/concurrent-ruby/concurrent/synchronization/**/*.rb",
+            "lib/concurrent-ruby/concurrent/collection/map/**/*.rb"
+          ]
+        }
       }
     ],
     "checked_through": "2026-07-19T13:35:54.097Z"
@@ -141,7 +184,13 @@
         "versions": [
           ">= 3.1.1",
           "<= 3.2.0"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "3.2.0",
+          "globs": [
+            "lib/dotenv/**/*.rb"
+          ]
+        }
       }
     ],
     "checked_through": "2025-12-03T16:27:55.340Z"
@@ -153,7 +202,13 @@
         "file": "globalid-1.5.0.patch",
         "versions": [
           "= 1.5.0"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "1.5.0",
+          "globs": [
+            "lib/global_id/**/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -165,7 +220,14 @@
         "versions": [
           ">= 3.3.1",
           "<= 3.3.2"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "3.3.2",
+          "globs": [
+            "lib/json/**/*.rb",
+            "ext/json/ext/**/*.c"
+          ]
+        }
       }
     ],
     "checked_through": "2026-12-22T10:11:21.717Z"
@@ -177,7 +239,13 @@
         "file": "mail-2.9.1.patch",
         "versions": [
           "= 2.9.1"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "2.9.1",
+          "globs": [
+            "lib/mail/**/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -188,7 +256,13 @@
         "file": "method_source-1.1.0.patch",
         "versions": [
           "= 1.1.0"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "1.1.0",
+          "globs": [
+            "lib/method_source/**/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -199,7 +273,13 @@
         "file": "railties-8.1.4.1.patch",
         "versions": [
           "= 8.1.4.1"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "8.1.4.1",
+          "globs": [
+            "lib/rails/**/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -317,7 +397,13 @@
         "file": "rubocop-ast-1.54.0.patch",
         "versions": [
           "= 1.54.0"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "1.54.0",
+          "globs": [
+            "lib/rubocop/ast/**/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -329,7 +415,13 @@
         "versions": [
           ">= 2.0.2",
           "<= 4.2.2"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "4.2.2",
+          "globs": [
+            "lib/sinatra/**/*.rb"
+          ]
+        }
       }
     ],
     "checked_through": "2026-11-17T15:00:18.903Z"
@@ -342,7 +434,13 @@
         "versions": [
           ">= 2.9.0",
           "<= 2.10.0"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "2.10.0",
+          "globs": [
+            "lib/tilt/**/*.rb"
+          ]
+        }
       }
     ],
     "checked_through": "2026-12-01T02:17:53.409Z"
@@ -354,7 +452,13 @@
         "file": "unicode-emoji-4.3.0.patch",
         "versions": [
           "= 4.3.0"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "4.3.0",
+          "globs": [
+            "lib/unicode/emoji/**/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -365,7 +469,13 @@
         "file": "websocket-driver-0.9.2.patch",
         "versions": [
           "= 0.9.2"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "0.9.2",
+          "globs": [
+            "lib/websocket/**/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -376,7 +486,13 @@
         "file": "websocket-extensions-0.3.0.patch",
         "versions": [
           "= 0.3.0"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "0.3.0",
+          "globs": [
+            "lib/websocket/extensions/**/*.rb"
+          ]
+        }
       }
     ]
   }
