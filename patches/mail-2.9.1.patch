@@ -1,0 +1,240 @@
+--- a/lib/mail/elements.rb
++++ b/lib/mail/elements.rb
+@@ -1,15 +1,27 @@
+ # frozen_string_literal: true
+ module Mail
+-  register_autoload :Address, 'mail/elements/address'
+-  register_autoload :AddressList, 'mail/elements/address_list'
+-  register_autoload :ContentDispositionElement, 'mail/elements/content_disposition_element'
+-  register_autoload :ContentLocationElement, 'mail/elements/content_location_element'
+-  register_autoload :ContentTransferEncodingElement, 'mail/elements/content_transfer_encoding_element'
+-  register_autoload :ContentTypeElement, 'mail/elements/content_type_element'
+-  register_autoload :DateTimeElement, 'mail/elements/date_time_element'
+-  register_autoload :EnvelopeFromElement, 'mail/elements/envelope_from_element'
+-  register_autoload :MessageIdsElement, 'mail/elements/message_ids_element'
+-  register_autoload :MimeVersionElement, 'mail/elements/mime_version_element'
+-  register_autoload :PhraseList, 'mail/elements/phrase_list'
+-  register_autoload :ReceivedElement, 'mail/elements/received_element'
++  @@autoloads << :Address
++  autoload :Address, 'mail/elements/address'
++  @@autoloads << :AddressList
++  autoload :AddressList, 'mail/elements/address_list'
++  @@autoloads << :ContentDispositionElement
++  autoload :ContentDispositionElement, 'mail/elements/content_disposition_element'
++  @@autoloads << :ContentLocationElement
++  autoload :ContentLocationElement, 'mail/elements/content_location_element'
++  @@autoloads << :ContentTransferEncodingElement
++  autoload :ContentTransferEncodingElement, 'mail/elements/content_transfer_encoding_element'
++  @@autoloads << :ContentTypeElement
++  autoload :ContentTypeElement, 'mail/elements/content_type_element'
++  @@autoloads << :DateTimeElement
++  autoload :DateTimeElement, 'mail/elements/date_time_element'
++  @@autoloads << :EnvelopeFromElement
++  autoload :EnvelopeFromElement, 'mail/elements/envelope_from_element'
++  @@autoloads << :MessageIdsElement
++  autoload :MessageIdsElement, 'mail/elements/message_ids_element'
++  @@autoloads << :MimeVersionElement
++  autoload :MimeVersionElement, 'mail/elements/mime_version_element'
++  @@autoloads << :PhraseList
++  autoload :PhraseList, 'mail/elements/phrase_list'
++  @@autoloads << :ReceivedElement
++  autoload :ReceivedElement, 'mail/elements/received_element'
+ end
+--- a/lib/mail/fields.rb
++++ b/lib/mail/fields.rb
+@@ -1,45 +1,84 @@
+ # frozen_string_literal: true
+ module Mail
+-  register_autoload :CommonField, 'mail/fields/common_field'
+-  register_autoload :CommonAddressField, 'mail/fields/common_address_field'
+-  register_autoload :CommonMessageIdField, 'mail/fields/common_message_id_field'
+-  register_autoload :CommonDateField, 'mail/fields/common_date_field'
++  @@autoloads << :CommonField
++  autoload :CommonField, 'mail/fields/common_field'
++  @@autoloads << :CommonAddressField
++  autoload :CommonAddressField, 'mail/fields/common_address_field'
++  @@autoloads << :CommonMessageIdField
++  autoload :CommonMessageIdField, 'mail/fields/common_message_id_field'
++  @@autoloads << :CommonDateField
++  autoload :CommonDateField, 'mail/fields/common_date_field'
+ 
+-  register_autoload :UnstructuredField, 'mail/fields/unstructured_field'
+-  register_autoload :NamedUnstructuredField, 'mail/fields/named_unstructured_field'
+-  register_autoload :StructuredField, 'mail/fields/structured_field'
+-  register_autoload :OptionalField, 'mail/fields/optional_field'
++  @@autoloads << :UnstructuredField
++  autoload :UnstructuredField, 'mail/fields/unstructured_field'
++  @@autoloads << :NamedUnstructuredField
++  autoload :NamedUnstructuredField, 'mail/fields/named_unstructured_field'
++  @@autoloads << :StructuredField
++  autoload :StructuredField, 'mail/fields/structured_field'
++  @@autoloads << :OptionalField
++  autoload :OptionalField, 'mail/fields/optional_field'
+ 
+-  register_autoload :BccField, 'mail/fields/bcc_field'
+-  register_autoload :CcField, 'mail/fields/cc_field'
+-  register_autoload :CommentsField, 'mail/fields/comments_field'
+-  register_autoload :ContentDescriptionField, 'mail/fields/content_description_field'
+-  register_autoload :ContentDispositionField, 'mail/fields/content_disposition_field'
+-  register_autoload :ContentIdField, 'mail/fields/content_id_field'
+-  register_autoload :ContentLocationField, 'mail/fields/content_location_field'
+-  register_autoload :ContentTransferEncodingField, 'mail/fields/content_transfer_encoding_field'
+-  register_autoload :ContentTypeField, 'mail/fields/content_type_field'
+-  register_autoload :DateField, 'mail/fields/date_field'
+-  register_autoload :FromField, 'mail/fields/from_field'
+-  register_autoload :InReplyToField, 'mail/fields/in_reply_to_field'
+-  register_autoload :KeywordsField, 'mail/fields/keywords_field'
+-  register_autoload :MessageIdField, 'mail/fields/message_id_field'
+-  register_autoload :MimeVersionField, 'mail/fields/mime_version_field'
+-  register_autoload :NamedStructuredField, 'mail/fields/named_structured_field'
+-  register_autoload :ReceivedField, 'mail/fields/received_field'
+-  register_autoload :ReferencesField, 'mail/fields/references_field'
+-  register_autoload :ReplyToField, 'mail/fields/reply_to_field'
+-  register_autoload :ResentBccField, 'mail/fields/resent_bcc_field'
+-  register_autoload :ResentCcField, 'mail/fields/resent_cc_field'
+-  register_autoload :ResentDateField, 'mail/fields/resent_date_field'
+-  register_autoload :ResentFromField, 'mail/fields/resent_from_field'
+-  register_autoload :ResentMessageIdField, 'mail/fields/resent_message_id_field'
+-  register_autoload :ResentSenderField, 'mail/fields/resent_sender_field'
+-  register_autoload :ResentToField, 'mail/fields/resent_to_field'
+-  register_autoload :ReturnPathField, 'mail/fields/return_path_field'
+-  register_autoload :SenderField, 'mail/fields/sender_field'
+-  register_autoload :SubjectField, 'mail/fields/subject_field'
+-  register_autoload :ToField, 'mail/fields/to_field'
++  @@autoloads << :BccField
++  autoload :BccField, 'mail/fields/bcc_field'
++  @@autoloads << :CcField
++  autoload :CcField, 'mail/fields/cc_field'
++  @@autoloads << :CommentsField
++  autoload :CommentsField, 'mail/fields/comments_field'
++  @@autoloads << :ContentDescriptionField
++  autoload :ContentDescriptionField, 'mail/fields/content_description_field'
++  @@autoloads << :ContentDispositionField
++  autoload :ContentDispositionField, 'mail/fields/content_disposition_field'
++  @@autoloads << :ContentIdField
++  autoload :ContentIdField, 'mail/fields/content_id_field'
++  @@autoloads << :ContentLocationField
++  autoload :ContentLocationField, 'mail/fields/content_location_field'
++  @@autoloads << :ContentTransferEncodingField
++  autoload :ContentTransferEncodingField, 'mail/fields/content_transfer_encoding_field'
++  @@autoloads << :ContentTypeField
++  autoload :ContentTypeField, 'mail/fields/content_type_field'
++  @@autoloads << :DateField
++  autoload :DateField, 'mail/fields/date_field'
++  @@autoloads << :FromField
++  autoload :FromField, 'mail/fields/from_field'
++  @@autoloads << :InReplyToField
++  autoload :InReplyToField, 'mail/fields/in_reply_to_field'
++  @@autoloads << :KeywordsField
++  autoload :KeywordsField, 'mail/fields/keywords_field'
++  @@autoloads << :MessageIdField
++  autoload :MessageIdField, 'mail/fields/message_id_field'
++  @@autoloads << :MimeVersionField
++  autoload :MimeVersionField, 'mail/fields/mime_version_field'
++  @@autoloads << :NamedStructuredField
++  autoload :NamedStructuredField, 'mail/fields/named_structured_field'
++  @@autoloads << :ReceivedField
++  autoload :ReceivedField, 'mail/fields/received_field'
++  @@autoloads << :ReferencesField
++  autoload :ReferencesField, 'mail/fields/references_field'
++  @@autoloads << :ReplyToField
++  autoload :ReplyToField, 'mail/fields/reply_to_field'
++  @@autoloads << :ResentBccField
++  autoload :ResentBccField, 'mail/fields/resent_bcc_field'
++  @@autoloads << :ResentCcField
++  autoload :ResentCcField, 'mail/fields/resent_cc_field'
++  @@autoloads << :ResentDateField
++  autoload :ResentDateField, 'mail/fields/resent_date_field'
++  @@autoloads << :ResentFromField
++  autoload :ResentFromField, 'mail/fields/resent_from_field'
++  @@autoloads << :ResentMessageIdField
++  autoload :ResentMessageIdField, 'mail/fields/resent_message_id_field'
++  @@autoloads << :ResentSenderField
++  autoload :ResentSenderField, 'mail/fields/resent_sender_field'
++  @@autoloads << :ResentToField
++  autoload :ResentToField, 'mail/fields/resent_to_field'
++  @@autoloads << :ReturnPathField
++  autoload :ReturnPathField, 'mail/fields/return_path_field'
++  @@autoloads << :SenderField
++  autoload :SenderField, 'mail/fields/sender_field'
++  @@autoloads << :SubjectField
++  autoload :SubjectField, 'mail/fields/subject_field'
++  @@autoloads << :ToField
++  autoload :ToField, 'mail/fields/to_field'
+ 
+-  register_autoload :ParameterHash, 'mail/fields/parameter_hash'
++  @@autoloads << :ParameterHash
++  autoload :ParameterHash, 'mail/fields/parameter_hash'
+ end
+--- a/lib/mail/network.rb
++++ b/lib/mail/network.rb
+@@ -2,15 +2,25 @@
+ require 'mail/network/retriever_methods/base'
+ 
+ module Mail
+-  register_autoload :SMTP, 'mail/network/delivery_methods/smtp'
+-  register_autoload :FileDelivery, 'mail/network/delivery_methods/file_delivery'
+-  register_autoload :LoggerDelivery, 'mail/network/delivery_methods/logger_delivery'
+-  register_autoload :Sendmail, 'mail/network/delivery_methods/sendmail'
+-  register_autoload :Exim, 'mail/network/delivery_methods/exim'
+-  register_autoload :SMTPConnection, 'mail/network/delivery_methods/smtp_connection'
+-  register_autoload :TestMailer, 'mail/network/delivery_methods/test_mailer'
++  @@autoloads << :SMTP
++  autoload :SMTP, 'mail/network/delivery_methods/smtp'
++  @@autoloads << :FileDelivery
++  autoload :FileDelivery, 'mail/network/delivery_methods/file_delivery'
++  @@autoloads << :LoggerDelivery
++  autoload :LoggerDelivery, 'mail/network/delivery_methods/logger_delivery'
++  @@autoloads << :Sendmail
++  autoload :Sendmail, 'mail/network/delivery_methods/sendmail'
++  @@autoloads << :Exim
++  autoload :Exim, 'mail/network/delivery_methods/exim'
++  @@autoloads << :SMTPConnection
++  autoload :SMTPConnection, 'mail/network/delivery_methods/smtp_connection'
++  @@autoloads << :TestMailer
++  autoload :TestMailer, 'mail/network/delivery_methods/test_mailer'
+ 
+-  register_autoload :POP3, 'mail/network/retriever_methods/pop3'
+-  register_autoload :IMAP, 'mail/network/retriever_methods/imap'
+-  register_autoload :TestRetriever, 'mail/network/retriever_methods/test_retriever'
++  @@autoloads << :POP3
++  autoload :POP3, 'mail/network/retriever_methods/pop3'
++  @@autoloads << :IMAP
++  autoload :IMAP, 'mail/network/retriever_methods/imap'
++  @@autoloads << :TestRetriever
++  autoload :TestRetriever, 'mail/network/retriever_methods/test_retriever'
+ end
+--- a/lib/mail.rb
++++ b/lib/mail.rb
+@@ -19,11 +19,7 @@
+   require 'mail/utilities'
+   require 'mail/configuration'
+ 
+-  @@autoloads = {}
+-  def self.register_autoload(name, path)
+-    @@autoloads[name] = path
+-    autoload(name, path)
+-  end
++  @@autoloads = []
+ 
+   # This runs through the autoload list and explictly requires them for you.
+   # Useful when running mail in a threaded process.
+@@ -33,7 +29,7 @@
+   #   require 'mail'
+   #   Mail.eager_autoload!
+   def self.eager_autoload!
+-    @@autoloads.each { |_,path| require(path) }
++    @@autoloads.each { |name| const_get(name) }
+   end
+ 
+   # Autoload mail send and receive classes.
+@@ -48,7 +44,8 @@
+   require 'mail/field'
+   require 'mail/field_list'
+ 
+-  register_autoload :Envelope, 'mail/envelope'
++  @@autoloads << :Envelope
++  autoload :Envelope, 'mail/envelope'
+ 
+   # Autoload header field elements and transfer encodings.
+   require 'mail/elements'

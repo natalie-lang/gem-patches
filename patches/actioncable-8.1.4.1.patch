@@ -1,0 +1,124 @@
+--- a/lib/action_cable.rb
++++ b/lib/action_cable.rb
+@@ -25,38 +25,67 @@
+ 
+ require "active_support"
+ require "active_support/rails"
+-require "zeitwerk"
+-
+-# We compute lib this way instead of using __dir__ because __dir__ gives a real
+-# path, while __FILE__ honors symlinks. If the gem is stored under a symlinked
+-# directory, this matters.
+-lib = File.dirname(__FILE__)
+-
+-Zeitwerk::Loader.for_gem.tap do |loader|
+-  loader.ignore(
+-    "#{lib}/rails", # Contains generators, templates, docs, etc.
+-    "#{lib}/action_cable/gem_version.rb",
+-    "#{lib}/action_cable/version.rb",
+-    "#{lib}/action_cable/deprecator.rb",
+-  )
+-
+-  loader.do_not_eager_load(
+-    # These adapters trigger optional dependencies so they are required and loaded on demand.
+-    "#{lib}/action_cable/subscription_adapter/redis.rb",
+-    "#{lib}/action_cable/subscription_adapter/postgresql.rb",
+-
+-    "#{lib}/action_cable/test_helper.rb",
+-    Dir["#{lib}/action_cable/**/test_case.rb"]
+-  )
+-
+-  loader.inflector.inflect("postgresql" => "PostgreSQL")
+-end.setup
+ 
+ # :markup: markdown
+ # :include: ../README.md
+ module ActionCable
+   require_relative "action_cable/version"
+   require_relative "action_cable/deprecator"
++
++  # Declare fixed namespaces and features at compile time.
++  autoload :Engine, "action_cable/engine"
++  autoload :RemoteConnections, "action_cable/remote_connections"
++  autoload :TestCase, "action_cable/test_case"
++  autoload :TestHelper, "action_cable/test_helper"
++
++  module Channel
++    autoload :Base, "action_cable/channel/base"
++    autoload :Broadcasting, "action_cable/channel/broadcasting"
++    autoload :Callbacks, "action_cable/channel/callbacks"
++    autoload :Naming, "action_cable/channel/naming"
++    autoload :PeriodicTimers, "action_cable/channel/periodic_timers"
++    autoload :Streams, "action_cable/channel/streams"
++    autoload :TestCase, "action_cable/channel/test_case"
++  end
++
++  module Connection
++    autoload :Authorization, "action_cable/connection/authorization"
++    autoload :Base, "action_cable/connection/base"
++    autoload :Callbacks, "action_cable/connection/callbacks"
++    autoload :ClientSocket, "action_cable/connection/client_socket"
++    autoload :Identification, "action_cable/connection/identification"
++    autoload :InternalChannel, "action_cable/connection/internal_channel"
++    autoload :MessageBuffer, "action_cable/connection/message_buffer"
++    autoload :Stream, "action_cable/connection/stream"
++    autoload :StreamEventLoop, "action_cable/connection/stream_event_loop"
++    autoload :Subscriptions, "action_cable/connection/subscriptions"
++    autoload :TaggedLoggerProxy, "action_cable/connection/tagged_logger_proxy"
++    autoload :TestCase, "action_cable/connection/test_case"
++    autoload :WebSocket, "action_cable/connection/web_socket"
++  end
++
++  module Helpers
++    autoload :ActionCableHelper, "action_cable/helpers/action_cable_helper"
++  end
++
++  module Server
++    autoload :Base, "action_cable/server/base"
++    autoload :Broadcasting, "action_cable/server/broadcasting"
++    autoload :Configuration, "action_cable/server/configuration"
++    autoload :Connections, "action_cable/server/connections"
++    autoload :Worker, "action_cable/server/worker"
++  end
++
++  module SubscriptionAdapter
++    autoload :Async, "action_cable/subscription_adapter/async"
++    autoload :Base, "action_cable/subscription_adapter/base"
++    autoload :ChannelPrefix, "action_cable/subscription_adapter/channel_prefix"
++    autoload :Inline, "action_cable/subscription_adapter/inline"
++    autoload :PostgreSQL, "action_cable/subscription_adapter/postgresql"
++    autoload :Redis, "action_cable/subscription_adapter/redis"
++    autoload :SubscriberMap, "action_cable/subscription_adapter/subscriber_map"
++    autoload :Test, "action_cable/subscription_adapter/test"
++  end
+ 
+   INTERNAL = {
+     message_types: {
+--- a/lib/action_cable/server/worker.rb
++++ b/lib/action_cable/server/worker.rb
+@@ -14,6 +14,7 @@
+ 
+       thread_mattr_accessor :connection
+       define_callbacks :work
++      autoload :ActiveRecordConnectionManagement, "action_cable/server/worker/active_record_connection_management"
+       include ActiveRecordConnectionManagement
+ 
+       attr_reader :executor
+--- a/lib/action_cable/server/configuration.rb
++++ b/lib/action_cable/server/configuration.rb
+@@ -45,7 +45,14 @@
+         #     2. Adapter gems' missing dependencies.
+         path_to_adapter = "action_cable/subscription_adapter/#{adapter}"
+         begin
+-          require path_to_adapter
++          case adapter
++          when "async" then return ActionCable::SubscriptionAdapter::Async
++          when "inline" then return ActionCable::SubscriptionAdapter::Inline
++          when "postgresql" then return ActionCable::SubscriptionAdapter::PostgreSQL
++          when "redis" then return ActionCable::SubscriptionAdapter::Redis
++          when "test" then return ActionCable::SubscriptionAdapter::Test
++          else require path_to_adapter
++          end
+         rescue LoadError => e
+           # We couldn't require the adapter itself. Raise an exception that points out
+           # config typos and missing gems.
