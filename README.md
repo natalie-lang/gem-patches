@@ -30,3 +30,26 @@ check tries patches independently within each range and preserves the
 constraints when it updates gem versions.
 
 Run `ruby scripts/test_patches.rb` to validate the index and test range updates offline.
+
+## Trying unverified releases
+
+A patch can opt into a fallback with `possible_versions`. For example,
+
+```json
+{
+  "file": "example-3.3.1.patch",
+  "versions": [">= 3.3.1", "<= 3.3.2"],
+  "possible_versions": [">= 3.3.1"]
+}
+```
+
+Natalie first filters by the running Natalie version. A verified `versions`
+match always wins. Otherwise Natalie tries a matching `possible_versions`
+patch with a zero-fuzz dry run. If that fails, it warns and continues
+without applying the patch. A failure during actual application still
+stops installation.
+
+The example allows any later stable release, including new major versions.
+Use an upper bound to limit the fallback or `!=` to exclude a known
+incompatible backport. Omit the field to allow only verified matches.
+Nightly CI updates verified ranges independently and preserves the fallback.

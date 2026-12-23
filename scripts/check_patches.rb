@@ -65,14 +65,22 @@ end
 def validate_patches(name, patches)
   patches.each do |patch|
     Gem::Requirement.new(patch.fetch('versions'))
-    next unless patch.key?('natalie')
+    %w[natalie possible_versions].each do |key|
+      next unless patch.key?(key)
 
-    constraints = patch.fetch('natalie')
-    raise "Expected Natalie requirements for #{name}" unless constraints.is_a?(Array) && !constraints.empty?
-    Gem::Requirement.new(constraints)
+      constraints = patch.fetch(key)
+      unless constraints.is_a?(Array) && !constraints.empty? && constraints.all? { |c| c.is_a?(String) }
+        raise "Expected #{key} requirements for #{name}"
+      end
+      Gem::Requirement.new(constraints)
+    end
   end
   patches.combination(2) do |a, b|
-    next unless overlap?(a['versions'], b['versions']) && overlap?(a['natalie'], b['natalie'])
+    next unless overlap?(a['natalie'], b['natalie'])
+
+    fallback_conflict = a['file'] != b['file'] && a['possible_versions'] && b['possible_versions'] &&
+      overlap?(a['possible_versions'], b['possible_versions'])
+    next unless fallback_conflict || overlap?(a['versions'], b['versions'])
 
     raise "Ambiguous patches for #{name}: #{a} and #{b}"
   end
@@ -102,7 +110,21 @@ def update_patches(name, entry, releases, failures)
       [number, filename]
     end
 
-    patch_ranges(matches).each { |patch| patch['natalie'] = natalie if natalie }
+    ranges = patch_ranges(matches)
+    ranges.each { |patch| patch['natalie'] = natalie if natalie }
+    # A backport can split a file's verified range. Keep its fallback
+    # on one entry, independent of how many ranges now refer to it.
+    group.each do |patch|
+      next unless patch.key?('possible_versions')
+
+      target = ranges.reverse.find { |range| range['file'] == patch['file'] }
+      raise "Cannot preserve fallback for #{patch['file']}" unless target
+      if target.key?('possible_versions') && target['possible_versions'] != patch['possible_versions']
+        raise "Conflicting fallbacks for #{patch['file']}"
+      end
+      target['possible_versions'] = patch['possible_versions']
+    end
+    ranges
   end
 
   return unless checked_new_release

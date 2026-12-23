@@ -39,3 +39,19 @@ begin
 rescue RuntimeError => error
   raise unless error.message.start_with?('Ambiguous patches')
 end
+
+fallback = old.merge('possible_versions' => ['>= 1.0'])
+specific = patch('specific.patch', ['< 0.2']).merge('versions' => ['= 1.1'])
+entry = { 'patches' => [fallback, specific] }
+update_patches('example', entry, releases, []) do |release, candidates|
+  release['number'] == '1.1' ? candidates.first : 'old.patch'
+end
+expected = [old, specific, fallback.merge('versions' => ['= 1.2'])]
+raise entry.inspect unless entry['patches'] == expected
+
+begin
+  validate_patches('example', [fallback, specific.merge('possible_versions' => ['>= 1.1'])])
+  raise 'Accepted ambiguous fallback'
+rescue RuntimeError => error
+  raise unless error.message.start_with?('Ambiguous patches')
+end
