@@ -2,6 +2,7 @@
 
 This repository contains compatibility patches for Ruby gems installed by
 Natalie. Read README.md for the index format and version selection rules.
+Do not update README.md. Put new guidance in AGENTS.md.
 
 ## Scope
 

@@ -5,51 +5,33 @@ AOT compiler. Usually it's to remove runtime `eval` and dynamic `require`.
 
 Natalie's `gem` and `bundle` commands apply these patches automatically.
 
-## Version requirements
+## Watching files used by static lists
 
-Each patch in `index.json` has a `versions` array for the gem and may have a
-`natalie` array for `RUBY_ENGINE_VERSION`. Both use RubyGems requirements.
-All conditions must match. Omitting `natalie` makes the patch eligible on
-every Natalie version.
-
-For example, a workaround needed only before a hypothetical Natalie 0.2
-release could be registered as follows.
+When a patch replaces directory discovery with a fixed list, add
+`watch_files` to its patch entry. Use gem-relative Ruby globs covering the
+files upstream discovers. For example, ActiveModel uses this entry.
 
 ```json
 {
-  "file": "example-1.0.patch",
-  "versions": [">= 1.0", "<= 1.3"],
-  "natalie": ["< 0.2"]
+  "file": "activemodel-8.1.4.1.patch",
+  "versions": ["= 8.1.4.1"],
+  "watch_files": {
+    "reviewed_version": "8.1.4.1",
+    "globs": ["lib/active_model/validations/*.rb"]
+  }
 }
 ```
 
-A different patch for those same gem releases could use `[">= 0.2"]`.
-RubyGems treats `0.2.dev` as earlier than `0.2`. Keep Natalie ranges
-disjoint and use the same array for all patches in each range. The nightly
-check tries patches independently within each range and preserves the
-constraints when it updates gem versions.
+After a successful dry run, nightly CI compares matching paths in the
+unpatched release with those in the reviewed release. Additions or removals
+leave the release unverified and trigger a review issue. A rename appears
+as both a removal and an addition. A clean comparison permits the usual
+range update. CI never advances `reviewed_version`.
 
-Run `ruby scripts/test_patches.rb` to validate the index and test range updates offline.
+After reviewing the upstream files, update `reviewed_version` manually if
+the patch still covers them. Keep the same watch on all ranges for that
+patch within a Natalie version group. If the static list needs changing,
+register a new patch with its own reviewed version. Avoid `possible_versions`
+when unreviewed releases should never try the patch during installation.
 
-## Trying unverified releases
-
-A patch can opt into a fallback with `possible_versions`. For example,
-
-```json
-{
-  "file": "example-3.3.1.patch",
-  "versions": [">= 3.3.1", "<= 3.3.2"],
-  "possible_versions": [">= 3.3.1"]
-}
-```
-
-Natalie first filters by the running Natalie version. A verified `versions`
-match always wins. Otherwise Natalie tries a matching `possible_versions`
-patch with a zero-fuzz dry run. If that fails, it warns and continues
-without applying the patch. A failure during actual application still
-stops installation.
-
-The example allows any later stable release, including new major versions.
-Use an upper bound to limit the fallback or `!=` to exclude a known
-incompatible backport. Omit the field to allow only verified matches.
-Nightly CI updates verified ranges independently and preserves the fallback.
+Omit `watch_files` for patches that only make existing autoload paths explicit.
