@@ -1,0 +1,72 @@
+--- a/lib/websocket/driver/hybi.rb
++++ b/lib/websocket/driver/hybi.rb
+@@ -4,10 +4,8 @@
+   class Driver
+ 
+     class Hybi < Driver
+-      root = File.expand_path('../hybi', __FILE__)
+-
+-      autoload :Frame,   root + '/frame'
+-      autoload :Message, root + '/message'
++      autoload :Frame,   'websocket/driver/hybi/frame'
++      autoload :Message, 'websocket/driver/hybi/message'
+ 
+       def self.generate_accept(key)
+         Base64.strict_encode64(Digest::SHA1.digest(key + GUID))
+--- a/lib/websocket/driver.rb
++++ b/lib/websocket/driver.rb
+@@ -14,11 +14,9 @@
+ require 'websocket/extensions'
+ 
+ module WebSocket
+-  autoload :HTTP, File.expand_path('../http', __FILE__)
++  autoload :HTTP, 'websocket/http'
+ 
+   class Driver
+-
+-    root = File.expand_path('../driver', __FILE__)
+ 
+     begin
+       # Load C native extension
+@@ -56,15 +54,15 @@
+     URIError           = Class.new(ArgumentError)
+     ConfigurationError = Class.new(ArgumentError)
+ 
+-    autoload :Client,       root + '/client'
+-    autoload :Draft75,      root + '/draft75'
+-    autoload :Draft76,      root + '/draft76'
+-    autoload :EventEmitter, root + '/event_emitter'
+-    autoload :Headers,      root + '/headers'
+-    autoload :Hybi,         root + '/hybi'
+-    autoload :Proxy,        root + '/proxy'
+-    autoload :Server,       root + '/server'
+-    autoload :StreamReader, root + '/stream_reader'
++    autoload :Client,       'websocket/driver/client'
++    autoload :Draft75,      'websocket/driver/draft75'
++    autoload :Draft76,      'websocket/driver/draft76'
++    autoload :EventEmitter, 'websocket/driver/event_emitter'
++    autoload :Headers,      'websocket/driver/headers'
++    autoload :Hybi,         'websocket/driver/hybi'
++    autoload :Proxy,        'websocket/driver/proxy'
++    autoload :Server,       'websocket/driver/server'
++    autoload :StreamReader, 'websocket/driver/stream_reader'
+ 
+     include EventEmitter
+     attr_reader :protocol, :ready_state
+--- a/lib/websocket/http.rb
++++ b/lib/websocket/http.rb
+@@ -1,11 +1,9 @@
+ module WebSocket
+   module HTTP
+ 
+-    root = File.expand_path('../http', __FILE__)
+-
+-    autoload :Headers,  root + '/headers'
+-    autoload :Request,  root + '/request'
+-    autoload :Response, root + '/response'
++    autoload :Headers,  'websocket/http/headers'
++    autoload :Request,  'websocket/http/request'
++    autoload :Response, 'websocket/http/response'
+ 
+     def self.normalize_header(name)
+       name.to_s.strip.downcase.gsub(/^http_/, '').gsub(/_/, '-')

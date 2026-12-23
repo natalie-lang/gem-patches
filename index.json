@@ -49,6 +49,17 @@
     ],
     "checked_through": "2025-12-03T16:27:55.340Z"
   },
+  "globalid": {
+    "minimum_version": "1.5.0",
+    "patches": [
+      {
+        "file": "globalid-1.5.0.patch",
+        "versions": [
+          "= 1.5.0"
+        ]
+      }
+    ]
+  },
   "json": {
     "minimum_version": "3.3.1",
     "patches": [
@@ -135,5 +146,38 @@
       }
     ],
     "checked_through": "2026-12-01T02:17:53.409Z"
+  },
+  "unicode-emoji": {
+    "minimum_version": "4.3.0",
+    "patches": [
+      {
+        "file": "unicode-emoji-4.3.0.patch",
+        "versions": [
+          "= 4.3.0"
+        ]
+      }
+    ]
+  },
+  "websocket-driver": {
+    "minimum_version": "0.9.2",
+    "patches": [
+      {
+        "file": "websocket-driver-0.9.2.patch",
+        "versions": [
+          "= 0.9.2"
+        ]
+      }
+    ]
+  },
+  "websocket-extensions": {
+    "minimum_version": "0.3.0",
+    "patches": [
+      {
+        "file": "websocket-extensions-0.3.0.patch",
+        "versions": [
+          "= 0.3.0"
+        ]
+      }
+    ]
   }
 }

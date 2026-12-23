@@ -1,0 +1,15 @@
+--- a/lib/global_id.rb
++++ b/lib/global_id.rb
+@@ -9,9 +9,9 @@
+   extend ActiveSupport::Autoload
+ 
+   eager_autoload do
+-    autoload :Locator
+-    autoload :Identification
+-    autoload :Verifier
++    autoload :Locator, "global_id/locator"
++    autoload :Identification, "global_id/identification"
++    autoload :Verifier, "global_id/verifier"
+   end
+ 
+   def self.eager_load!

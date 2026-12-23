@@ -1,0 +1,101 @@
+--- a/lib/unicode/emoji.rb
++++ b/lib/unicode/emoji.rb
+@@ -4,62 +4,42 @@
+ 
+ module Unicode
+   module Emoji
+-    autoload :INDEX, File.expand_path('emoji/index', __dir__)
+-
+-    %w[
+-      EMOJI_CHAR
+-      EMOJI_PRESENTATION
+-      TEXT_PRESENTATION
+-      EMOJI_COMPONENT
+-      EMOJI_MODIFIER_BASES
+-      EMOJI_MODIFIERS
+-      EXTENDED_PICTOGRAPHIC
+-      EXTENDED_PICTOGRAPHIC_NO_EMOJI
+-      EMOJI_KEYCAPS
+-      VALID_REGION_FLAGS
+-      VALID_SUBDIVISIONS
+-      RECOMMENDED_SUBDIVISION_FLAGS
+-      RECOMMENDED_ZWJ_SEQUENCES
+-    ].each do |const_name|
+-      autoload const_name, File.expand_path('emoji/lazy_constants', __dir__)
+-    end
+-
+-    %w[
+-      LIST
+-      LIST_REMOVED_KEYS
+-    ].each do |const_name|
+-      autoload const_name, File.expand_path('emoji/list', __dir__)
+-    end
+-
+-    generated_constants_dirpath = File.expand_path(
+-      EMOJI_VERSION == RbConfig::CONFIG["UNICODE_EMOJI_VERSION"] ? "emoji/generated_native/" : "emoji/generated/",
+-      __dir__
+-    )
+-
+-    %w[
+-      REGEX
+-      REGEX_INCLUDE_TEXT
+-      REGEX_INCLUDE_MQE
+-      REGEX_INCLUDE_MQE_UQE
+-      REGEX_VALID
+-      REGEX_VALID_INCLUDE_TEXT
+-      REGEX_WELL_FORMED
+-      REGEX_WELL_FORMED_INCLUDE_TEXT
+-      REGEX_POSSIBLE
+-      REGEX_BASIC
+-      REGEX_TEXT
+-      REGEX_TEXT_PRESENTATION
+-      REGEX_PROP_EMOJI
+-      REGEX_PROP_MODIFIER
+-      REGEX_PROP_MODIFIER_BASE
+-      REGEX_PROP_COMPONENT
+-      REGEX_PROP_PRESENTATION
+-      REGEX_PICTO
+-      REGEX_PICTO_NO_EMOJI
+-      REGEX_EMOJI_KEYCAP
+-    ].each do |const_name|
+-      autoload const_name, File.join(generated_constants_dirpath, const_name.downcase)
+-    end
++    autoload :INDEX, 'unicode/emoji/index'
++    autoload :EMOJI_CHAR, 'unicode/emoji/lazy_constants'
++    autoload :EMOJI_PRESENTATION, 'unicode/emoji/lazy_constants'
++    autoload :TEXT_PRESENTATION, 'unicode/emoji/lazy_constants'
++    autoload :EMOJI_COMPONENT, 'unicode/emoji/lazy_constants'
++    autoload :EMOJI_MODIFIER_BASES, 'unicode/emoji/lazy_constants'
++    autoload :EMOJI_MODIFIERS, 'unicode/emoji/lazy_constants'
++    autoload :EXTENDED_PICTOGRAPHIC, 'unicode/emoji/lazy_constants'
++    autoload :EXTENDED_PICTOGRAPHIC_NO_EMOJI, 'unicode/emoji/lazy_constants'
++    autoload :EMOJI_KEYCAPS, 'unicode/emoji/lazy_constants'
++    autoload :VALID_REGION_FLAGS, 'unicode/emoji/lazy_constants'
++    autoload :VALID_SUBDIVISIONS, 'unicode/emoji/lazy_constants'
++    autoload :RECOMMENDED_SUBDIVISION_FLAGS, 'unicode/emoji/lazy_constants'
++    autoload :RECOMMENDED_ZWJ_SEQUENCES, 'unicode/emoji/lazy_constants'
++    autoload :LIST, 'unicode/emoji/list'
++    autoload :LIST_REMOVED_KEYS, 'unicode/emoji/list'
++    autoload :REGEX, 'unicode/emoji/generated/regex'
++    autoload :REGEX_INCLUDE_TEXT, 'unicode/emoji/generated/regex_include_text'
++    autoload :REGEX_INCLUDE_MQE, 'unicode/emoji/generated/regex_include_mqe'
++    autoload :REGEX_INCLUDE_MQE_UQE, 'unicode/emoji/generated/regex_include_mqe_uqe'
++    autoload :REGEX_VALID, 'unicode/emoji/generated/regex_valid'
++    autoload :REGEX_VALID_INCLUDE_TEXT, 'unicode/emoji/generated/regex_valid_include_text'
++    autoload :REGEX_WELL_FORMED, 'unicode/emoji/generated/regex_well_formed'
++    autoload :REGEX_WELL_FORMED_INCLUDE_TEXT, 'unicode/emoji/generated/regex_well_formed_include_text'
++    autoload :REGEX_POSSIBLE, 'unicode/emoji/generated/regex_possible'
++    autoload :REGEX_BASIC, 'unicode/emoji/generated/regex_basic'
++    autoload :REGEX_TEXT, 'unicode/emoji/generated/regex_text'
++    autoload :REGEX_TEXT_PRESENTATION, 'unicode/emoji/generated/regex_text_presentation'
++    autoload :REGEX_PROP_EMOJI, 'unicode/emoji/generated/regex_prop_emoji'
++    autoload :REGEX_PROP_MODIFIER, 'unicode/emoji/generated/regex_prop_modifier'
++    autoload :REGEX_PROP_MODIFIER_BASE, 'unicode/emoji/generated/regex_prop_modifier_base'
++    autoload :REGEX_PROP_COMPONENT, 'unicode/emoji/generated/regex_prop_component'
++    autoload :REGEX_PROP_PRESENTATION, 'unicode/emoji/generated/regex_prop_presentation'
++    autoload :REGEX_PICTO, 'unicode/emoji/generated/regex_picto'
++    autoload :REGEX_PICTO_NO_EMOJI, 'unicode/emoji/generated/regex_picto_no_emoji'
++    autoload :REGEX_EMOJI_KEYCAP, 'unicode/emoji/generated/regex_emoji_keycap'
+ 
+     # Return Emoji properties of character as an Array or nil
+     # See PROPERTY_NAMES constant for possible properties
