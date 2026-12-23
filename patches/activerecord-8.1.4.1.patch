@@ -1,0 +1,449 @@
+--- a/lib/active_record/associations/join_dependency.rb
++++ b/lib/active_record/associations/join_dependency.rb
+@@ -6,8 +6,8 @@
+       extend ActiveSupport::Autoload
+ 
+       eager_autoload do
+-        autoload :JoinBase
+-        autoload :JoinAssociation
++        autoload :JoinBase, "active_record/associations/join_dependency/join_base"
++        autoload :JoinAssociation, "active_record/associations/join_dependency/join_association"
+       end
+ 
+       class Aliases # :nodoc:
+--- a/lib/active_record/associations.rb
++++ b/lib/active_record/associations.rb
+@@ -8,12 +8,12 @@
+ 
+     # These classes will be loaded when associations are created.
+     # So there is no need to eager load them.
+-    autoload :Association
+-    autoload :SingularAssociation
+-    autoload :CollectionAssociation
+-    autoload :ForeignAssociation
+-    autoload :CollectionProxy
+-    autoload :ThroughAssociation
++    autoload :Association, "active_record/associations/association"
++    autoload :SingularAssociation, "active_record/associations/singular_association"
++    autoload :CollectionAssociation, "active_record/associations/collection_association"
++    autoload :ForeignAssociation, "active_record/associations/foreign_association"
++    autoload :CollectionProxy, "active_record/associations/collection_proxy"
++    autoload :ThroughAssociation, "active_record/associations/through_association"
+ 
+     module Builder # :nodoc:
+       autoload :Association,           "active_record/associations/builder/association"
+@@ -27,20 +27,20 @@
+     end
+ 
+     eager_autoload do
+-      autoload :BelongsToAssociation
+-      autoload :BelongsToPolymorphicAssociation
+-      autoload :HasManyAssociation
+-      autoload :HasManyThroughAssociation
+-      autoload :HasOneAssociation
+-      autoload :HasOneThroughAssociation
+-
+-      autoload :Preloader
+-      autoload :JoinDependency
+-      autoload :AssociationScope
+-      autoload :DisableJoinsAssociationScope
+-      autoload :AliasTracker
+-
+-      autoload :Deprecation
++      autoload :BelongsToAssociation, "active_record/associations/belongs_to_association"
++      autoload :BelongsToPolymorphicAssociation, "active_record/associations/belongs_to_polymorphic_association"
++      autoload :HasManyAssociation, "active_record/associations/has_many_association"
++      autoload :HasManyThroughAssociation, "active_record/associations/has_many_through_association"
++      autoload :HasOneAssociation, "active_record/associations/has_one_association"
++      autoload :HasOneThroughAssociation, "active_record/associations/has_one_through_association"
++
++      autoload :Preloader, "active_record/associations/preloader"
++      autoload :JoinDependency, "active_record/associations/join_dependency"
++      autoload :AssociationScope, "active_record/associations/association_scope"
++      autoload :DisableJoinsAssociationScope, "active_record/associations/disable_joins_association_scope"
++      autoload :AliasTracker, "active_record/associations/alias_tracker"
++
++      autoload :Deprecation, "active_record/associations/deprecation"
+     end
+ 
+     def self.eager_load!
+--- a/lib/active_record/connection_adapters.rb
++++ b/lib/active_record/connection_adapters.rb
+@@ -70,52 +70,52 @@
+     register "postgresql", "ActiveRecord::ConnectionAdapters::PostgreSQLAdapter", "active_record/connection_adapters/postgresql_adapter"
+ 
+     eager_autoload do
+-      autoload :AbstractAdapter
++      autoload :AbstractAdapter, "active_record/connection_adapters/abstract_adapter"
+     end
+ 
+-    autoload :Column
+-    autoload :PoolConfig
+-    autoload :PoolManager
+-    autoload :SchemaCache
++    autoload :Column, "active_record/connection_adapters/column"
++    autoload :PoolConfig, "active_record/connection_adapters/pool_config"
++    autoload :PoolManager, "active_record/connection_adapters/pool_manager"
++    autoload :SchemaCache, "active_record/connection_adapters/schema_cache"
+     autoload :BoundSchemaReflection, "active_record/connection_adapters/schema_cache"
+     autoload :SchemaReflection, "active_record/connection_adapters/schema_cache"
+-    autoload :Deduplicable
++    autoload :Deduplicable, "active_record/connection_adapters/deduplicable"
+ 
+     autoload_at "active_record/connection_adapters/abstract/schema_definitions" do
+-      autoload :IndexDefinition
+-      autoload :ColumnDefinition
+-      autoload :ColumnMethods
+-      autoload :ChangeColumnDefinition
+-      autoload :ChangeColumnDefaultDefinition
+-      autoload :ForeignKeyDefinition
+-      autoload :CheckConstraintDefinition
+-      autoload :TableDefinition
+-      autoload :Table
+-      autoload :AlterTable
+-      autoload :ReferenceDefinition
++      autoload :IndexDefinition, "active_record/connection_adapters/abstract/schema_definitions"
++      autoload :ColumnDefinition, "active_record/connection_adapters/abstract/schema_definitions"
++      autoload :ColumnMethods, "active_record/connection_adapters/abstract/schema_definitions"
++      autoload :ChangeColumnDefinition, "active_record/connection_adapters/abstract/schema_definitions"
++      autoload :ChangeColumnDefaultDefinition, "active_record/connection_adapters/abstract/schema_definitions"
++      autoload :ForeignKeyDefinition, "active_record/connection_adapters/abstract/schema_definitions"
++      autoload :CheckConstraintDefinition, "active_record/connection_adapters/abstract/schema_definitions"
++      autoload :TableDefinition, "active_record/connection_adapters/abstract/schema_definitions"
++      autoload :Table, "active_record/connection_adapters/abstract/schema_definitions"
++      autoload :AlterTable, "active_record/connection_adapters/abstract/schema_definitions"
++      autoload :ReferenceDefinition, "active_record/connection_adapters/abstract/schema_definitions"
+     end
+ 
+     autoload_under "abstract" do
+-      autoload :SchemaStatements
+-      autoload :DatabaseStatements
+-      autoload :DatabaseLimits
+-      autoload :Quoting
+-      autoload :ConnectionHandler
+-      autoload :QueryCache
+-      autoload :Savepoints
++      autoload :SchemaStatements, "active_record/connection_adapters/abstract/schema_statements"
++      autoload :DatabaseStatements, "active_record/connection_adapters/abstract/database_statements"
++      autoload :DatabaseLimits, "active_record/connection_adapters/abstract/database_limits"
++      autoload :Quoting, "active_record/connection_adapters/abstract/quoting"
++      autoload :ConnectionHandler, "active_record/connection_adapters/abstract/connection_handler"
++      autoload :QueryCache, "active_record/connection_adapters/abstract/query_cache"
++      autoload :Savepoints, "active_record/connection_adapters/abstract/savepoints"
+     end
+ 
+     autoload_at "active_record/connection_adapters/abstract/connection_pool" do
+-      autoload :ConnectionPool
+-      autoload :NullPool
++      autoload :ConnectionPool, "active_record/connection_adapters/abstract/connection_pool"
++      autoload :NullPool, "active_record/connection_adapters/abstract/connection_pool"
+     end
+ 
+     autoload_at "active_record/connection_adapters/abstract/transaction" do
+-      autoload :TransactionManager
+-      autoload :NullTransaction
+-      autoload :RealTransaction
+-      autoload :SavepointTransaction
+-      autoload :TransactionState
++      autoload :TransactionManager, "active_record/connection_adapters/abstract/transaction"
++      autoload :NullTransaction, "active_record/connection_adapters/abstract/transaction"
++      autoload :RealTransaction, "active_record/connection_adapters/abstract/transaction"
++      autoload :SavepointTransaction, "active_record/connection_adapters/abstract/transaction"
++      autoload :TransactionState, "active_record/connection_adapters/abstract/transaction"
+     end
+   end
+ end
+--- a/lib/active_record/encryption.rb
++++ b/lib/active_record/encryption.rb
+@@ -8,39 +8,39 @@
+     extend ActiveSupport::Autoload
+ 
+     eager_autoload do
+-      autoload :AutoFilteredParameters
+-      autoload :Cipher
+-      autoload :Config
+-      autoload :Configurable
+-      autoload :Context
+-      autoload :Contexts
+-      autoload :DerivedSecretKeyProvider
+-      autoload :EncryptableRecord
+-      autoload :EncryptedAttributeType
+-      autoload :EncryptedFixtures
+-      autoload :EncryptingOnlyEncryptor
+-      autoload :DeterministicKeyProvider
+-      autoload :Encryptor
+-      autoload :EnvelopeEncryptionKeyProvider
+-      autoload :Errors
+-      autoload :ExtendedDeterministicQueries
+-      autoload :ExtendedDeterministicUniquenessValidator
+-      autoload :Key
+-      autoload :KeyGenerator
+-      autoload :KeyProvider
+-      autoload :Message
+-      autoload :MessageSerializer
+-      autoload :NullEncryptor
+-      autoload :Properties
+-      autoload :ReadOnlyNullEncryptor
+-      autoload :Scheme
++      autoload :AutoFilteredParameters, "active_record/encryption/auto_filtered_parameters"
++      autoload :Cipher, "active_record/encryption/cipher"
++      autoload :Config, "active_record/encryption/config"
++      autoload :Configurable, "active_record/encryption/configurable"
++      autoload :Context, "active_record/encryption/context"
++      autoload :Contexts, "active_record/encryption/contexts"
++      autoload :DerivedSecretKeyProvider, "active_record/encryption/derived_secret_key_provider"
++      autoload :EncryptableRecord, "active_record/encryption/encryptable_record"
++      autoload :EncryptedAttributeType, "active_record/encryption/encrypted_attribute_type"
++      autoload :EncryptedFixtures, "active_record/encryption/encrypted_fixtures"
++      autoload :EncryptingOnlyEncryptor, "active_record/encryption/encrypting_only_encryptor"
++      autoload :DeterministicKeyProvider, "active_record/encryption/deterministic_key_provider"
++      autoload :Encryptor, "active_record/encryption/encryptor"
++      autoload :EnvelopeEncryptionKeyProvider, "active_record/encryption/envelope_encryption_key_provider"
++      autoload :Errors, "active_record/encryption/errors"
++      autoload :ExtendedDeterministicQueries, "active_record/encryption/extended_deterministic_queries"
++      autoload :ExtendedDeterministicUniquenessValidator, "active_record/encryption/extended_deterministic_uniqueness_validator"
++      autoload :Key, "active_record/encryption/key"
++      autoload :KeyGenerator, "active_record/encryption/key_generator"
++      autoload :KeyProvider, "active_record/encryption/key_provider"
++      autoload :Message, "active_record/encryption/message"
++      autoload :MessageSerializer, "active_record/encryption/message_serializer"
++      autoload :NullEncryptor, "active_record/encryption/null_encryptor"
++      autoload :Properties, "active_record/encryption/properties"
++      autoload :ReadOnlyNullEncryptor, "active_record/encryption/read_only_null_encryptor"
++      autoload :Scheme, "active_record/encryption/scheme"
+     end
+ 
+     class Cipher
+       extend ActiveSupport::Autoload
+ 
+       eager_autoload do
+-        autoload :Aes256Gcm
++        autoload :Aes256Gcm, "active_record/encryption/cipher/aes256_gcm"
+       end
+     end
+ 
+--- a/lib/active_record.rb
++++ b/lib/active_record.rb
+@@ -41,85 +41,85 @@
+ module ActiveRecord
+   extend ActiveSupport::Autoload
+ 
+-  autoload :Base
+-  autoload :Callbacks
+-  autoload :ConnectionHandling
+-  autoload :Core
+-  autoload :CounterCache
+-  autoload :DelegatedType
+-  autoload :DestroyAssociationAsyncJob
+-  autoload :DynamicMatchers
+-  autoload :Encryption
+-  autoload :Enum
+-  autoload :Explain
++  autoload :Base, "active_record/base"
++  autoload :Callbacks, "active_record/callbacks"
++  autoload :ConnectionHandling, "active_record/connection_handling"
++  autoload :Core, "active_record/core"
++  autoload :CounterCache, "active_record/counter_cache"
++  autoload :DelegatedType, "active_record/delegated_type"
++  autoload :DestroyAssociationAsyncJob, "active_record/destroy_association_async_job"
++  autoload :DynamicMatchers, "active_record/dynamic_matchers"
++  autoload :Encryption, "active_record/encryption"
++  autoload :Enum, "active_record/enum"
++  autoload :Explain, "active_record/explain"
+   autoload :FixtureSet, "active_record/fixtures"
+-  autoload :FilterAttributeHandler
+-  autoload :Inheritance
+-  autoload :Integration
+-  autoload :InternalMetadata
+-  autoload :LogSubscriber
+-  autoload :Marshalling
+-  autoload :Migration
++  autoload :FilterAttributeHandler, "active_record/filter_attribute_handler"
++  autoload :Inheritance, "active_record/inheritance"
++  autoload :Integration, "active_record/integration"
++  autoload :InternalMetadata, "active_record/internal_metadata"
++  autoload :LogSubscriber, "active_record/log_subscriber"
++  autoload :Marshalling, "active_record/marshalling"
++  autoload :Migration, "active_record/migration"
+   autoload :Migrator, "active_record/migration"
+-  autoload :ModelSchema
+-  autoload :NestedAttributes
+-  autoload :NoTouching
+-  autoload :Persistence
+-  autoload :QueryCache
+-  autoload :QueryLogs
+-  autoload :Querying
+-  autoload :ReadonlyAttributes
++  autoload :ModelSchema, "active_record/model_schema"
++  autoload :NestedAttributes, "active_record/nested_attributes"
++  autoload :NoTouching, "active_record/no_touching"
++  autoload :Persistence, "active_record/persistence"
++  autoload :QueryCache, "active_record/query_cache"
++  autoload :QueryLogs, "active_record/query_logs"
++  autoload :Querying, "active_record/querying"
++  autoload :ReadonlyAttributes, "active_record/readonly_attributes"
+   autoload :RecordInvalid, "active_record/validations"
+-  autoload :Reflection
+-  autoload :RuntimeRegistry
+-  autoload :Sanitization
+-  autoload :Schema
+-  autoload :SchemaDumper
+-  autoload :SchemaMigration
+-  autoload :Scoping
+-  autoload :SecurePassword
+-  autoload :SecureToken
+-  autoload :Serialization
+-  autoload :SignedId
+-  autoload :Store
+-  autoload :Suppressor
+-  autoload :TestDatabases
++  autoload :Reflection, "active_record/reflection"
++  autoload :RuntimeRegistry, "active_record/runtime_registry"
++  autoload :Sanitization, "active_record/sanitization"
++  autoload :Schema, "active_record/schema"
++  autoload :SchemaDumper, "active_record/schema_dumper"
++  autoload :SchemaMigration, "active_record/schema_migration"
++  autoload :Scoping, "active_record/scoping"
++  autoload :SecurePassword, "active_record/secure_password"
++  autoload :SecureToken, "active_record/secure_token"
++  autoload :Serialization, "active_record/serialization"
++  autoload :SignedId, "active_record/signed_id"
++  autoload :Store, "active_record/store"
++  autoload :Suppressor, "active_record/suppressor"
++  autoload :TestDatabases, "active_record/test_databases"
+   autoload :TestFixtures, "active_record/fixtures"
+-  autoload :Timestamp
+-  autoload :TokenFor
+-  autoload :TouchLater
+-  autoload :Transactions
+-  autoload :Translation
+-  autoload :Validations
++  autoload :Timestamp, "active_record/timestamp"
++  autoload :TokenFor, "active_record/token_for"
++  autoload :TouchLater, "active_record/touch_later"
++  autoload :Transactions, "active_record/transactions"
++  autoload :Translation, "active_record/translation"
++  autoload :Validations, "active_record/validations"
+ 
+   eager_autoload do
+-    autoload :Aggregations
+-    autoload :AssociationRelation
+-    autoload :Associations
+-    autoload :AsynchronousQueriesTracker
+-    autoload :AttributeAssignment
+-    autoload :AttributeMethods
+-    autoload :AutosaveAssociation
+-    autoload :ConnectionAdapters
+-    autoload :DisableJoinsAssociationRelation
+-    autoload :FutureResult
+-    autoload :LegacyYamlAdapter
+-    autoload :Promise
+-    autoload :Relation
+-    autoload :Result
+-    autoload :StatementCache
+-    autoload :TableMetadata
+-    autoload :Transaction
+-    autoload :Type
++    autoload :Aggregations, "active_record/aggregations"
++    autoload :AssociationRelation, "active_record/association_relation"
++    autoload :Associations, "active_record/associations"
++    autoload :AsynchronousQueriesTracker, "active_record/asynchronous_queries_tracker"
++    autoload :AttributeAssignment, "active_record/attribute_assignment"
++    autoload :AttributeMethods, "active_record/attribute_methods"
++    autoload :AutosaveAssociation, "active_record/autosave_association"
++    autoload :ConnectionAdapters, "active_record/connection_adapters"
++    autoload :DisableJoinsAssociationRelation, "active_record/disable_joins_association_relation"
++    autoload :FutureResult, "active_record/future_result"
++    autoload :LegacyYamlAdapter, "active_record/legacy_yaml_adapter"
++    autoload :Promise, "active_record/promise"
++    autoload :Relation, "active_record/relation"
++    autoload :Result, "active_record/result"
++    autoload :StatementCache, "active_record/statement_cache"
++    autoload :TableMetadata, "active_record/table_metadata"
++    autoload :Transaction, "active_record/transaction"
++    autoload :Type, "active_record/type"
+ 
+     autoload_under "relation" do
+-      autoload :Batches
+-      autoload :Calculations
+-      autoload :Delegation
+-      autoload :FinderMethods
+-      autoload :PredicateBuilder
+-      autoload :QueryMethods
+-      autoload :SpawnMethods
++      autoload :Batches, "active_record/relation/batches"
++      autoload :Calculations, "active_record/relation/calculations"
++      autoload :Delegation, "active_record/relation/delegation"
++      autoload :FinderMethods, "active_record/relation/finder_methods"
++      autoload :PredicateBuilder, "active_record/relation/predicate_builder"
++      autoload :QueryMethods, "active_record/relation/query_methods"
++      autoload :SpawnMethods, "active_record/relation/spawn_methods"
+     end
+   end
+ 
+@@ -132,17 +132,17 @@
+   module AttributeMethods
+     extend ActiveSupport::Autoload
+ 
+-    autoload :CompositePrimaryKey
++    autoload :CompositePrimaryKey, "active_record/attribute_methods/composite_primary_key"
+ 
+     eager_autoload do
+-      autoload :BeforeTypeCast
+-      autoload :Dirty
+-      autoload :PrimaryKey
+-      autoload :Query
+-      autoload :Read
+-      autoload :Serialization
+-      autoload :TimeZoneConversion
+-      autoload :Write
++      autoload :BeforeTypeCast, "active_record/attribute_methods/before_type_cast"
++      autoload :Dirty, "active_record/attribute_methods/dirty"
++      autoload :PrimaryKey, "active_record/attribute_methods/primary_key"
++      autoload :Query, "active_record/attribute_methods/query"
++      autoload :Read, "active_record/attribute_methods/read"
++      autoload :Serialization, "active_record/attribute_methods/serialization"
++      autoload :TimeZoneConversion, "active_record/attribute_methods/time_zone_conversion"
++      autoload :Write, "active_record/attribute_methods/write"
+     end
+   end
+ 
+@@ -150,8 +150,8 @@
+     extend ActiveSupport::Autoload
+ 
+     eager_autoload do
+-      autoload :Optimistic
+-      autoload :Pessimistic
++      autoload :Optimistic, "active_record/locking/optimistic"
++      autoload :Pessimistic, "active_record/locking/pessimistic"
+     end
+   end
+ 
+@@ -159,22 +159,22 @@
+     extend ActiveSupport::Autoload
+ 
+     eager_autoload do
+-      autoload :Default
+-      autoload :Named
++      autoload :Default, "active_record/scoping/default"
++      autoload :Named, "active_record/scoping/named"
+     end
+   end
+ 
+   module Middleware
+     extend ActiveSupport::Autoload
+ 
+-    autoload :DatabaseSelector
+-    autoload :ShardSelector
++    autoload :DatabaseSelector, "active_record/middleware/database_selector"
++    autoload :ShardSelector, "active_record/middleware/shard_selector"
+   end
+ 
+   module Tasks
+     extend ActiveSupport::Autoload
+ 
+-    autoload :DatabaseTasks
++    autoload :DatabaseTasks, "active_record/tasks/database_tasks"
+     autoload :AbstractTasks, "active_record/tasks/abstract_tasks"
+     autoload :MySQLDatabaseTasks, "active_record/tasks/mysql_database_tasks"
+     autoload :PostgreSQLDatabaseTasks, "active_record/tasks/postgresql_database_tasks"

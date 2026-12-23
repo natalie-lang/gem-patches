@@ -1,4 +1,15 @@
 {
+  "actionview": {
+    "minimum_version": "8.1.4.1",
+    "patches": [
+      {
+        "file": "actionview-8.1.4.1.patch",
+        "versions": [
+          "= 8.1.4.1"
+        ]
+      }
+    ]
+  },
   "activemodel": {
     "minimum_version": "8.1.4.1",
     "patches": [
@@ -10,6 +21,17 @@
       }
     ],
     "checked_through": "2026-11-04T02:47:08.471Z"
+  },
+  "activerecord": {
+    "minimum_version": "8.1.4.1",
+    "patches": [
+      {
+        "file": "activerecord-8.1.4.1.patch",
+        "versions": [
+          "= 8.1.4.1"
+        ]
+      }
+    ]
   },
   "activesupport": {
     "minimum_version": "8.1.4.1",

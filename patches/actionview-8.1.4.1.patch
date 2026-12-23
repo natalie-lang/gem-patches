@@ -1,0 +1,249 @@
+--- a/lib/action_view/dependency_tracker.rb
++++ b/lib/action_view/dependency_tracker.rb
+@@ -8,9 +8,9 @@
+   class DependencyTracker # :nodoc:
+     extend ActiveSupport::Autoload
+ 
+-    autoload :ERBTracker
+-    autoload :RubyTracker
+-    autoload :WildcardResolver
++    autoload :ERBTracker, "action_view/dependency_tracker/erb_tracker"
++    autoload :RubyTracker, "action_view/dependency_tracker/ruby_tracker"
++    autoload :WildcardResolver, "action_view/dependency_tracker/wildcard_resolver"
+ 
+     @trackers = Concurrent::Map.new
+ 
+--- a/lib/action_view/helpers/tags.rb
++++ b/lib/action_view/helpers/tags.rb
+@@ -5,42 +5,42 @@
+     module Tags # :nodoc:
+       extend ActiveSupport::Autoload
+ 
+-      autoload :SelectRenderer
++      autoload :SelectRenderer, "action_view/helpers/tags/select_renderer"
+ 
+       eager_autoload do
+-        autoload :Base
+-        autoload :Translator
+-        autoload :CheckBox
+-        autoload :CollectionCheckBoxes
+-        autoload :CollectionRadioButtons
+-        autoload :CollectionSelect
+-        autoload :ColorField
+-        autoload :DateField
+-        autoload :DateSelect
+-        autoload :DatetimeField
+-        autoload :DatetimeLocalField
+-        autoload :DatetimeSelect
+-        autoload :EmailField
+-        autoload :FileField
+-        autoload :GroupedCollectionSelect
+-        autoload :HiddenField
+-        autoload :Label
+-        autoload :MonthField
+-        autoload :NumberField
+-        autoload :PasswordField
+-        autoload :RadioButton
+-        autoload :RangeField
+-        autoload :SearchField
+-        autoload :Select
+-        autoload :TelField
+-        autoload :TextArea
+-        autoload :TextField
+-        autoload :TimeField
+-        autoload :TimeSelect
+-        autoload :TimeZoneSelect
+-        autoload :UrlField
+-        autoload :WeekField
+-        autoload :WeekdaySelect
++        autoload :Base, "action_view/helpers/tags/base"
++        autoload :Translator, "action_view/helpers/tags/translator"
++        autoload :CheckBox, "action_view/helpers/tags/check_box"
++        autoload :CollectionCheckBoxes, "action_view/helpers/tags/collection_check_boxes"
++        autoload :CollectionRadioButtons, "action_view/helpers/tags/collection_radio_buttons"
++        autoload :CollectionSelect, "action_view/helpers/tags/collection_select"
++        autoload :ColorField, "action_view/helpers/tags/color_field"
++        autoload :DateField, "action_view/helpers/tags/date_field"
++        autoload :DateSelect, "action_view/helpers/tags/date_select"
++        autoload :DatetimeField, "action_view/helpers/tags/datetime_field"
++        autoload :DatetimeLocalField, "action_view/helpers/tags/datetime_local_field"
++        autoload :DatetimeSelect, "action_view/helpers/tags/datetime_select"
++        autoload :EmailField, "action_view/helpers/tags/email_field"
++        autoload :FileField, "action_view/helpers/tags/file_field"
++        autoload :GroupedCollectionSelect, "action_view/helpers/tags/grouped_collection_select"
++        autoload :HiddenField, "action_view/helpers/tags/hidden_field"
++        autoload :Label, "action_view/helpers/tags/label"
++        autoload :MonthField, "action_view/helpers/tags/month_field"
++        autoload :NumberField, "action_view/helpers/tags/number_field"
++        autoload :PasswordField, "action_view/helpers/tags/password_field"
++        autoload :RadioButton, "action_view/helpers/tags/radio_button"
++        autoload :RangeField, "action_view/helpers/tags/range_field"
++        autoload :SearchField, "action_view/helpers/tags/search_field"
++        autoload :Select, "action_view/helpers/tags/select"
++        autoload :TelField, "action_view/helpers/tags/tel_field"
++        autoload :TextArea, "action_view/helpers/tags/text_area"
++        autoload :TextField, "action_view/helpers/tags/text_field"
++        autoload :TimeField, "action_view/helpers/tags/time_field"
++        autoload :TimeSelect, "action_view/helpers/tags/time_select"
++        autoload :TimeZoneSelect, "action_view/helpers/tags/time_zone_select"
++        autoload :UrlField, "action_view/helpers/tags/url_field"
++        autoload :WeekField, "action_view/helpers/tags/week_field"
++        autoload :WeekdaySelect, "action_view/helpers/tags/weekday_select"
+       end
+     end
+   end
+--- a/lib/action_view/helpers.rb
++++ b/lib/action_view/helpers.rb
+@@ -30,7 +30,7 @@
+   module Helpers # :nodoc:
+     extend ActiveSupport::Autoload
+ 
+-    autoload :Tags
++    autoload :Tags, "action_view/helpers/tags"
+ 
+     def self.eager_load!
+       super
+--- a/lib/action_view/template/sources.rb
++++ b/lib/action_view/template/sources.rb
+@@ -6,7 +6,7 @@
+       extend ActiveSupport::Autoload
+ 
+       eager_autoload do
+-        autoload :File
++        autoload :File, "action_view/template/sources/file"
+       end
+     end
+   end
+--- a/lib/action_view/template.rb
++++ b/lib/action_view/template.rb
+@@ -163,16 +163,16 @@
+     # in the guides.
+ 
+     eager_autoload do
+-      autoload :Error
+-      autoload :RawFile
+-      autoload :Renderable
+-      autoload :Handlers
+-      autoload :HTML
+-      autoload :Inline
+-      autoload :Types
+-      autoload :Sources
+-      autoload :Text
+-      autoload :Types
++      autoload :Error, "action_view/template/error"
++      autoload :RawFile, "action_view/template/raw_file"
++      autoload :Renderable, "action_view/template/renderable"
++      autoload :Handlers, "action_view/template/handlers"
++      autoload :HTML, "action_view/template/html"
++      autoload :Inline, "action_view/template/inline"
++      autoload :Types, "action_view/template/types"
++      autoload :Sources, "action_view/template/sources"
++      autoload :Text, "action_view/template/text"
++      autoload :Types, "action_view/template/types"
+     end
+ 
+     extend Template::Handlers
+--- a/lib/action_view.rb
++++ b/lib/action_view.rb
+@@ -35,62 +35,62 @@
+   ENCODING_FLAG = '#.*coding[:=]\s*(\S+)[ \t]*'
+ 
+   eager_autoload do
+-    autoload :Base
+-    autoload :Context
+-    autoload :DependencyTracker
+-    autoload :Digestor
+-    autoload :Helpers
+-    autoload :LookupContext
+-    autoload :Layouts
+-    autoload :PathRegistry
+-    autoload :PathSet
+-    autoload :RecordIdentifier
+-    autoload :Rendering
+-    autoload :RoutingUrlFor
+-    autoload :Template
+-    autoload :TemplateDetails
+-    autoload :TemplatePath
+-    autoload :UnboundTemplate
+-    autoload :ViewPaths
++    autoload :Base, "action_view/base"
++    autoload :Context, "action_view/context"
++    autoload :DependencyTracker, "action_view/dependency_tracker"
++    autoload :Digestor, "action_view/digestor"
++    autoload :Helpers, "action_view/helpers"
++    autoload :LookupContext, "action_view/lookup_context"
++    autoload :Layouts, "action_view/layouts"
++    autoload :PathRegistry, "action_view/path_registry"
++    autoload :PathSet, "action_view/path_set"
++    autoload :RecordIdentifier, "action_view/record_identifier"
++    autoload :Rendering, "action_view/rendering"
++    autoload :RoutingUrlFor, "action_view/routing_url_for"
++    autoload :Template, "action_view/template"
++    autoload :TemplateDetails, "action_view/template_details"
++    autoload :TemplatePath, "action_view/template_path"
++    autoload :UnboundTemplate, "action_view/unbound_template"
++    autoload :ViewPaths, "action_view/view_paths"
+ 
+     autoload_under "renderer" do
+-      autoload :Renderer
+-      autoload :AbstractRenderer
+-      autoload :PartialRenderer
+-      autoload :CollectionRenderer
+-      autoload :ObjectRenderer
+-      autoload :TemplateRenderer
+-      autoload :StreamingTemplateRenderer
++      autoload :Renderer, "action_view/renderer/renderer"
++      autoload :AbstractRenderer, "action_view/renderer/abstract_renderer"
++      autoload :PartialRenderer, "action_view/renderer/partial_renderer"
++      autoload :CollectionRenderer, "action_view/renderer/collection_renderer"
++      autoload :ObjectRenderer, "action_view/renderer/object_renderer"
++      autoload :TemplateRenderer, "action_view/renderer/template_renderer"
++      autoload :StreamingTemplateRenderer, "action_view/renderer/streaming_template_renderer"
+     end
+ 
+     autoload_at "action_view/template/resolver" do
+-      autoload :Resolver
+-      autoload :FileSystemResolver
++      autoload :Resolver, "action_view/template/resolver"
++      autoload :FileSystemResolver, "action_view/template/resolver"
+     end
+ 
+     autoload_at "action_view/buffers" do
+-      autoload :OutputBuffer
+-      autoload :StreamingBuffer
++      autoload :OutputBuffer, "action_view/buffers"
++      autoload :StreamingBuffer, "action_view/buffers"
+     end
+ 
+     autoload_at "action_view/flows" do
+-      autoload :OutputFlow
+-      autoload :StreamingFlow
++      autoload :OutputFlow, "action_view/flows"
++      autoload :StreamingFlow, "action_view/flows"
+     end
+ 
+     autoload_at "action_view/template/error" do
+-      autoload :MissingTemplate
+-      autoload :ActionViewError
+-      autoload :EncodingError
+-      autoload :StrictLocalsError
+-      autoload :TemplateError
+-      autoload :SyntaxErrorInTemplate
+-      autoload :WrongEncodingError
++      autoload :MissingTemplate, "action_view/template/error"
++      autoload :ActionViewError, "action_view/template/error"
++      autoload :EncodingError, "action_view/template/error"
++      autoload :StrictLocalsError, "action_view/template/error"
++      autoload :TemplateError, "action_view/template/error"
++      autoload :SyntaxErrorInTemplate, "action_view/template/error"
++      autoload :WrongEncodingError, "action_view/template/error"
+     end
+   end
+ 
+-  autoload :CacheExpiry
+-  autoload :TestCase
++  autoload :CacheExpiry, "action_view/cache_expiry"
++  autoload :TestCase, "action_view/test_case"
+ 
+   singleton_class.attr_reader :render_tracker
+ 
