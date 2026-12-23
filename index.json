@@ -293,6 +293,23 @@
     ],
     "checked_through": "2026-11-06T18:49:40.895Z"
   },
+  "rubocop": {
+    "minimum_version": "1.93.0",
+    "patches": [
+      {
+        "file": "rubocop-1.93.0.patch",
+        "versions": [
+          "= 1.93.0"
+        ],
+        "watch_files": {
+          "reviewed_version": "1.93.0",
+          "globs": [
+            "lib/rubocop/cop/**/*.rb"
+          ]
+        }
+      }
+    ]
+  },
   "rubocop-ast": {
     "minimum_version": "1.54.0",
     "patches": [
