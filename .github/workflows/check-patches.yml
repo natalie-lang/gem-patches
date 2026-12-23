@@ -22,6 +22,8 @@ jobs:
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: '4.0'
+      - name: Test patch ranges
+        run: ruby scripts/test_patches.rb
       - name: Check unmapped releases
         run: ruby scripts/check_patches.rb "$RUNNER_TEMP/patch-failures.json"
       - name: Publish matching patch mappings
@@ -43,9 +45,10 @@ jobs:
             exit 0
           fi
           titles=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=all&per_page=100" --jq '.[].title')
-          jq -r '.[] | [.name, .version] | @tsv' "$failures" |
-            while IFS=$'\t' read -r name version; do
+          jq -r '.[] | [.name, .version, ((.natalie // []) | join(", "))] | @tsv' "$failures" |
+            while IFS=$'\t' read -r name version natalie; do
               title="Update the Natalie patch for $name $version"
+              if [[ -n "$natalie" ]]; then title+=" (Natalie $natalie)"; fi
               if ! grep -Fxq -- "$title" <<< "$titles"; then
                 gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body \
                   "None of the existing patches applied to [the $name $version release](https://rubygems.org/gems/$name/versions/$version). See the [workflow log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) for patch output."

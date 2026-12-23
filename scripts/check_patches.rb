@@ -44,25 +44,50 @@ def patch_ranges(matches)
     end
 end
 
-failures_file = File.expand_path(ARGV.fetch(0))
-Dir.chdir(File.expand_path('..', __dir__)) do
-  index = JSON.parse(File.read('index.json'))
-  failures = []
-  index.each do |name, entry|
-    minimum = Gem::Version.new(entry.fetch('minimum_version'))
-    patches = entry.fetch('patches')
-    requirements = patches.to_h { |patch| [patch, Gem::Requirement.new(patch.fetch('versions'))] }
-    candidates = patches.reverse.map { |patch| patch.fetch('file') }.uniq
-    checked_through = entry['checked_through'] && Time.iso8601(entry['checked_through'])
-    releases = JSON.parse(fetch("api/v1/versions/#{name}.json")).select do |release|
-      release.fetch('platform') == 'ruby' &&
-        !release.fetch('prerelease') &&
-        Gem::Version.new(release.fetch('number')) >= minimum
+# Intersect RubyGems bounds. A single remaining endpoint must satisfy
+# every operator, including strict bounds and exclusions.
+def overlap?(left, right)
+  requirements = [left, right].map { |value| Gem::Requirement.new(value) }
+  lower = []
+  upper = []
+  requirements.each do |requirement|
+    requirement.requirements.each do |operator, version|
+      lower << version if %w[= > >= ~>].include?(operator)
+      upper << version if %w[= < <=].include?(operator)
+      upper << version.bump if operator == '~>'
     end
-    next if releases.empty?
+  end
+  return true if lower.empty? || upper.empty? || lower.max < upper.min
 
-    checked_new_release = false
-    matches = releases.sort_by { |release| Gem::Version.new(release.fetch('number')) }.map do |release|
+  lower.max == upper.min && requirements.all? { |requirement| requirement.satisfied_by?(lower.max) }
+end
+
+def validate_patches(name, patches)
+  patches.each do |patch|
+    Gem::Requirement.new(patch.fetch('versions'))
+    next unless patch.key?('natalie')
+
+    constraints = patch.fetch('natalie')
+    raise "Expected Natalie requirements for #{name}" unless constraints.is_a?(Array) && !constraints.empty?
+    Gem::Requirement.new(constraints)
+  end
+  patches.combination(2) do |a, b|
+    next unless overlap?(a['versions'], b['versions']) && overlap?(a['natalie'], b['natalie'])
+
+    raise "Ambiguous patches for #{name}: #{a} and #{b}"
+  end
+end
+
+def update_patches(name, entry, releases, failures)
+  patches = entry.fetch('patches')
+  validate_patches(name, patches)
+  checked_through = entry['checked_through'] && Time.iso8601(entry['checked_through'])
+  releases = releases.sort_by { |release| Gem::Version.new(release.fetch('number')) }
+  checked_new_release = false
+  updated = patches.group_by { |patch| patch['natalie'] }.flat_map do |natalie, group|
+    requirements = group.to_h { |patch| [patch, Gem::Requirement.new(patch.fetch('versions'))] }
+    candidates = group.reverse.map { |patch| patch.fetch('file') }.uniq
+    matches = releases.map do |release|
       number = release.fetch('number')
       version = Gem::Version.new(number)
       mapped_patch = requirements.find { |_, requirement| requirement.satisfied_by?(version) }&.first
@@ -72,14 +97,38 @@ Dir.chdir(File.expand_path('..', __dir__)) do
 
       checked_new_release = true
       ordered_candidates = mapped_patch ? [mapped_patch.fetch('file'), *candidates].uniq : candidates
-      filename = check_release(name, release, ordered_candidates)
-      failures << { name: name, version: number } unless filename
+      filename = yield release, ordered_candidates
+      failures << { name: name, version: number, natalie: natalie } unless filename
       [number, filename]
     end
 
-    if checked_new_release
-      entry['patches'] = patch_ranges(matches)
-      entry['checked_through'] = releases.map { |release| release.fetch('created_at') }.max_by { |date| Time.iso8601(date) }
+    patch_ranges(matches).each { |patch| patch['natalie'] = natalie if natalie }
+  end
+
+  return unless checked_new_release
+
+  validate_patches(name, updated)
+  entry['patches'] = updated
+  entry['checked_through'] = releases.map { |release| release.fetch('created_at') }.max_by { |date| Time.iso8601(date) }
+end
+
+return unless $PROGRAM_NAME == __FILE__
+
+failures_file = File.expand_path(ARGV.fetch(0))
+Dir.chdir(File.expand_path('..', __dir__)) do
+  index = JSON.parse(File.read('index.json'))
+  failures = []
+  index.each do |name, entry|
+    minimum = Gem::Version.new(entry.fetch('minimum_version'))
+    releases = JSON.parse(fetch("api/v1/versions/#{name}.json")).select do |release|
+      release.fetch('platform') == 'ruby' &&
+        !release.fetch('prerelease') &&
+        Gem::Version.new(release.fetch('number')) >= minimum
+    end
+    next if releases.empty?
+
+    update_patches(name, entry, releases, failures) do |release, candidates|
+      check_release(name, release, candidates)
     end
   end
 
