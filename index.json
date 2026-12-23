@@ -73,6 +73,54 @@
     ],
     "checked_through": "2026-12-21T14:06:32.091Z"
   },
+  "rspec-core": {
+    "minimum_version": "3.13.7",
+    "patches": [
+      {
+        "file": "rspec-core-3.13.7.patch",
+        "versions": [
+          "= 3.13.7"
+        ]
+      }
+    ],
+    "checked_through": "2026-11-06T19:39:52.318Z"
+  },
+  "rspec-expectations": {
+    "minimum_version": "3.13.6",
+    "patches": [
+      {
+        "file": "rspec-expectations-3.13.6.patch",
+        "versions": [
+          "= 3.13.6"
+        ]
+      }
+    ],
+    "checked_through": "2026-11-06T19:24:37.348Z"
+  },
+  "rspec-mocks": {
+    "minimum_version": "3.13.9",
+    "patches": [
+      {
+        "file": "rspec-mocks-3.13.9.patch",
+        "versions": [
+          "= 3.13.9"
+        ]
+      }
+    ],
+    "checked_through": "2026-11-06T19:03:54.691Z"
+  },
+  "rspec-support": {
+    "minimum_version": "3.13.8",
+    "patches": [
+      {
+        "file": "rspec-support-3.13.8.patch",
+        "versions": [
+          "= 3.13.8"
+        ]
+      }
+    ],
+    "checked_through": "2026-11-06T18:49:40.895Z"
+  },
   "sinatra": {
     "minimum_version": "2.0.2",
     "patches": [

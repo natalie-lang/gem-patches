@@ -1,0 +1,77 @@
+--- a/lib/rspec/support/ruby_features.rb
++++ b/lib/rspec/support/ruby_features.rb
+@@ -129,6 +129,11 @@
+       ripper_requirements = [ComparableVersion.new(RUBY_VERSION) >= '1.9.2']
+ 
+       ripper_requirements.push(false) if Ruby.rbx?
++      begin
++        require "ripper"
++      rescue LoadError
++        ripper_requirements.push(false)
++      end
+ 
+       if Ruby.jruby?
+         ripper_requirements.push(Ruby.jruby_version >= '1.7.5')
+--- a/lib/rspec/support.rb
++++ b/lib/rspec/support.rb
+@@ -12,37 +12,31 @@
+ 
+ module RSpec
+   module Support
+-    # @api private
+-    #
+-    # Defines a helper method that is optimized to require files from the
+-    # named lib. The passed block MUST be `{ |f| require_relative f }`
+-    # because for `require_relative` to work properly from within the named
+-    # lib the line of code must be IN that lib.
+-    #
+-    # `require_relative` is preferred when available because it is always O(1),
+-    # regardless of the number of dirs in $LOAD_PATH. `require`, on the other
+-    # hand, does a linear O(N) search over the dirs in the $LOAD_PATH until
+-    # it can resolve the file relative to one of the dirs.
+-    def self.define_optimized_require_for_rspec(lib, &require_relative)
+-      name = "require_rspec_#{lib}"
+-
+-      if RUBY_PLATFORM == 'java' && !Kernel.respond_to?(:require)
+-        # JRuby 9.1.17.0 has developed a regression for require
+-        (class << self; self; end).__send__(:define_method, name) do |f|
+-          Kernel.send(:require, "rspec/#{lib}/#{f}")
+-        end
+-      elsif Kernel.respond_to?(:require_relative)
+-        (class << self; self; end).__send__(:define_method, name) do |f|
+-          require_relative.call("#{lib}/#{f}")
+-        end
+-      else
+-        (class << self; self; end).__send__(:define_method, name) do |f|
+-          require "rspec/#{lib}/#{f}"
+-        end
++    # Keep lazy loading while making every feature visible to the AOT compiler.
++    def self.require_rspec_support(file)
++      case file
++      when 'caller_filter' then require_relative 'support/caller_filter'
++      when 'comparable_version' then require_relative 'support/comparable_version'
++      when 'directory_maker' then require_relative 'support/directory_maker'
++      when 'encoded_string' then require_relative 'support/encoded_string'
++      when 'fuzzy_matcher' then require_relative 'support/fuzzy_matcher'
++      when 'matcher_definition' then require_relative 'support/matcher_definition'
++      when 'method_signature_verifier' then require_relative 'support/method_signature_verifier'
++      when 'mutex' then require_relative 'support/mutex'
++      when 'object_formatter' then require_relative 'support/object_formatter'
++      when 'recursive_const_methods' then require_relative 'support/recursive_const_methods'
++      when 'reentrant_mutex' then require_relative 'support/reentrant_mutex'
++      when 'ruby_features' then require_relative 'support/ruby_features'
++      when 'source' then require_relative 'support/source'
++      when 'source/location' then require_relative 'support/source/location'
++      when 'source/node' then require_relative 'support/source/node'
++      when 'source/token' then require_relative 'support/source/token'
++      when 'version' then require_relative 'support/version'
++      when 'warnings' then require_relative 'support/warnings'
++      when 'with_keywords_when_needed' then require_relative 'support/with_keywords_when_needed'
++      else raise LoadError, "Unknown RSpec support feature: #{file}"
+       end
+     end
+-
+-    define_optimized_require_for_rspec(:support) { |f| require_relative(f) }
+     require_rspec_support "version"
+     require_rspec_support "ruby_features"
+ 

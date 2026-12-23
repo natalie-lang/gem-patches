@@ -1,0 +1,50 @@
+--- a/lib/rspec/expectations.rb
++++ b/lib/rspec/expectations.rb
+@@ -5,7 +5,20 @@
+ 
+ require 'rspec/matchers'
+ 
+-RSpec::Support.define_optimized_require_for_rspec(:expectations) { |f| require_relative(f) }
++module RSpec::Support
++  # Keep lazy loading while making every feature visible to the AOT compiler.
++  def self.require_rspec_expectations(file)
++    case file
++    when 'configuration' then require_relative 'expectations/configuration'
++    when 'expectation_target' then require_relative 'expectations/expectation_target'
++    when 'fail_with' then require_relative 'expectations/fail_with'
++    when 'handler' then require_relative 'expectations/handler'
++    when 'syntax' then require_relative 'expectations/syntax'
++    when 'version' then require_relative 'expectations/version'
++    else raise LoadError, "Unknown RSpec expectations feature: #{file}"
++    end
++  end
++end
+ 
+ %w[
+   expectation_target
+--- a/lib/rspec/matchers.rb
++++ b/lib/rspec/matchers.rb
+@@ -1,6 +1,22 @@
+ require 'rspec/support'
+ RSpec::Support.require_rspec_support 'matcher_definition'
+-RSpec::Support.define_optimized_require_for_rspec(:matchers) { |f| require_relative(f) }
++module RSpec::Support
++  # Keep lazy loading while making every feature visible to the AOT compiler.
++  def self.require_rspec_matchers(file)
++    case file
++    when 'aliased_matcher' then require_relative 'matchers/aliased_matcher'
++    when 'built_in' then require_relative 'matchers/built_in'
++    when 'built_in/base_matcher' then require_relative 'matchers/built_in/base_matcher'
++    when 'composable' then require_relative 'matchers/composable'
++    when 'dsl' then require_relative 'matchers/dsl'
++    when 'english_phrasing' then require_relative 'matchers/english_phrasing'
++    when 'generated_descriptions' then require_relative 'matchers/generated_descriptions'
++    when 'matcher_delegator' then require_relative 'matchers/matcher_delegator'
++    when 'multi_matcher_diff' then require_relative 'matchers/multi_matcher_diff'
++    else raise LoadError, "Unknown RSpec matchers feature: #{file}"
++    end
++  end
++end
+ 
+ %w[
+   english_phrasing

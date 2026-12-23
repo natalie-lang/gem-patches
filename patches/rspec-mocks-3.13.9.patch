@@ -1,0 +1,49 @@
+--- a/lib/rspec/mocks.rb
++++ b/lib/rspec/mocks.rb
+@@ -3,7 +3,45 @@
+ RSpec::Support.require_rspec_support 'warnings'
+ RSpec::Support.require_rspec_support 'ruby_features'
+ 
+-RSpec::Support.define_optimized_require_for_rspec(:mocks) { |f| require_relative f }
++module RSpec::Support
++  # Keep lazy loading while making every feature visible to the AOT compiler.
++  def self.require_rspec_mocks(file)
++    case file
++    when 'any_instance/chain' then require_relative 'mocks/any_instance/chain'
++    when 'any_instance/error_generator' then require_relative 'mocks/any_instance/error_generator'
++    when 'any_instance/expect_chain_chain' then require_relative 'mocks/any_instance/expect_chain_chain'
++    when 'any_instance/expectation_chain' then require_relative 'mocks/any_instance/expectation_chain'
++    when 'any_instance/message_chains' then require_relative 'mocks/any_instance/message_chains'
++    when 'any_instance/proxy' then require_relative 'mocks/any_instance/proxy'
++    when 'any_instance/recorder' then require_relative 'mocks/any_instance/recorder'
++    when 'any_instance/stub_chain' then require_relative 'mocks/any_instance/stub_chain'
++    when 'any_instance/stub_chain_chain' then require_relative 'mocks/any_instance/stub_chain_chain'
++    when 'argument_list_matcher' then require_relative 'mocks/argument_list_matcher'
++    when 'argument_matchers' then require_relative 'mocks/argument_matchers'
++    when 'configuration' then require_relative 'mocks/configuration'
++    when 'error_generator' then require_relative 'mocks/error_generator'
++    when 'example_methods' then require_relative 'mocks/example_methods'
++    when 'instance_method_stasher' then require_relative 'mocks/instance_method_stasher'
++    when 'matchers/expectation_customization' then require_relative 'mocks/matchers/expectation_customization'
++    when 'message_expectation' then require_relative 'mocks/message_expectation'
++    when 'method_double' then require_relative 'mocks/method_double'
++    when 'method_reference' then require_relative 'mocks/method_reference'
++    when 'mutate_const' then require_relative 'mocks/mutate_const'
++    when 'object_reference' then require_relative 'mocks/object_reference'
++    when 'order_group' then require_relative 'mocks/order_group'
++    when 'proxy' then require_relative 'mocks/proxy'
++    when 'space' then require_relative 'mocks/space'
++    when 'syntax' then require_relative 'mocks/syntax'
++    when 'targets' then require_relative 'mocks/targets'
++    when 'test_double' then require_relative 'mocks/test_double'
++    when 'verifying_double' then require_relative 'mocks/verifying_double'
++    when 'verifying_message_expectation' then require_relative 'mocks/verifying_message_expectation'
++    when 'verifying_proxy' then require_relative 'mocks/verifying_proxy'
++    when 'version' then require_relative 'mocks/version'
++    else raise LoadError, "Unknown RSpec mocks feature: #{file}"
++    end
++  end
++end
+ 
+ %w[
+   instance_method_stasher

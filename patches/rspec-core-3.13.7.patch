@@ -1,0 +1,159 @@
+--- a/exe/rspec
++++ b/exe/rspec
+@@ -1,4 +1,26 @@
+ #!/usr/bin/env ruby
+ 
+ require 'rspec/core'
++
++# Compile the project's specs and helpers without executing them. RSpec
++# still chooses which files to load, in what order, and with which filters.
++define_macro! 'rspec_files!' do |call|
++  entries = Dir.glob('**/*.rb', base: 'spec').sort.filter_map do |path|
++    absolute = File.expand_path(path, 'spec').dump
++    if path.end_with?('_spec.rb')
++      "#{absolute} => -> { load #{absolute} }"
++    elsif path.end_with?('_helper.rb')
++      "#{path.delete_suffix('.rb').dump} => -> { require #{absolute} }"
++    end
++  end
++  call.expand_ruby("{#{entries.join(', ')}}")
++end
++
++files = rspec_files!
++RSpec.configuration.define_singleton_method(:load) do |path|
++  files.fetch(File.expand_path(path)) { raise LoadError, "Spec was not compiled: #{path}" }.call
++end
++RSpec.configuration.define_singleton_method(:require) do |feature|
++  files.fetch(feature.delete_suffix('.rb')) { raise LoadError, "Helper was not compiled: #{feature}" }.call
++end
+ RSpec::Core::Runner.invoke
+--- a/lib/rspec/core/configuration.rb
++++ b/lib/rspec/core/configuration.rb
+@@ -1595,8 +1595,7 @@
+ 
+       # @private
+       def requires=(paths)
+-        directories = ['lib', default_path].select { |p| File.directory? p }
+-        RSpec::Core::RubyProject.add_to_load_path(*directories)
++        # Pass project directories to Natalie at compile time with -I.
+         paths.each { |path|
+           load_file_handling_errors(:require, path)
+           @requires << path
+--- a/lib/rspec/core/configuration_options.rb
++++ b/lib/rspec/core/configuration_options.rb
+@@ -179,10 +179,12 @@
+ 
+       # :nocov:
+       def options_file_as_erb_string(path)
++        contents = File.read(path)
++        return contents unless contents.include?("<%")
+         if RUBY_VERSION >= '2.6'
+-          ERB.new(File.read(path), :trim_mode => '-').result(binding)
++          ERB.new(contents, :trim_mode => '-').result(binding)
+         else
+-          ERB.new(File.read(path), nil, '-').result(binding)
++          ERB.new(contents, nil, '-').result(binding)
+         end
+       end
+       # :nocov:
+--- a/lib/rspec/core/rake_task.rb
++++ b/lib/rspec/core/rake_task.rb
+@@ -4,13 +4,7 @@
+ 
+ RSpec::Support.require_rspec_support "ruby_features"
+ 
+-# :nocov:
+-unless RSpec::Support.respond_to?(:require_rspec_core)
+-  RSpec::Support.define_optimized_require_for_rspec(:core) { |f| require_relative "../#{f}" }
+-end
+-# :nocov:
+-
+-RSpec::Support.require_rspec_core "shell_escape"
++require_relative 'shell_escape'
+ 
+ module RSpec
+   module Core
+--- a/lib/rspec/core.rb
++++ b/lib/rspec/core.rb
+@@ -5,7 +5,67 @@
+ require "rspec/support"
+ RSpec::Support.require_rspec_support "caller_filter"
+ 
+-RSpec::Support.define_optimized_require_for_rspec(:core) { |f| require_relative f }
++module RSpec::Support
++  # Keep lazy loading while making every feature visible to the AOT compiler.
++  def self.require_rspec_core(file)
++    case file
++    when 'backtrace_formatter' then require_relative 'core/backtrace_formatter'
++    when 'bisect/coordinator' then require_relative 'core/bisect/coordinator'
++    when 'bisect/example_minimizer' then require_relative 'core/bisect/example_minimizer'
++    when 'bisect/fork_runner' then require_relative 'core/bisect/fork_runner'
++    when 'bisect/server' then require_relative 'core/bisect/server'
++    when 'bisect/shell_command' then require_relative 'core/bisect/shell_command'
++    when 'bisect/shell_runner' then require_relative 'core/bisect/shell_runner'
++    when 'bisect/utilities' then require_relative 'core/bisect/utilities'
++    when 'configuration' then require_relative 'core/configuration'
++    when 'configuration_options' then require_relative 'core/configuration_options'
++    when 'dsl' then require_relative 'core/dsl'
++    when 'example' then require_relative 'core/example'
++    when 'example_group' then require_relative 'core/example_group'
++    when 'filter_manager' then require_relative 'core/filter_manager'
++    when 'flat_map' then require_relative 'core/flat_map'
++    when 'formatters' then require_relative 'core/formatters'
++    when 'formatters/base_bisect_formatter' then require_relative 'core/formatters/base_bisect_formatter'
++    when 'formatters/base_formatter' then require_relative 'core/formatters/base_formatter'
++    when 'formatters/base_text_formatter' then require_relative 'core/formatters/base_text_formatter'
++    when 'formatters/bisect_progress_formatter' then require_relative 'core/formatters/bisect_progress_formatter'
++    when 'formatters/console_codes' then require_relative 'core/formatters/console_codes'
++    when 'formatters/deprecation_formatter' then require_relative 'core/formatters/deprecation_formatter'
++    when 'formatters/exception_presenter' then require_relative 'core/formatters/exception_presenter'
++    when 'formatters/helpers' then require_relative 'core/formatters/helpers'
++    when 'formatters/html_printer' then require_relative 'core/formatters/html_printer'
++    when 'formatters/html_snippet_extractor' then require_relative 'core/formatters/html_snippet_extractor'
++    when 'formatters/snippet_extractor' then require_relative 'core/formatters/snippet_extractor'
++    when 'formatters/syntax_highlighter' then require_relative 'core/formatters/syntax_highlighter'
++    when 'hooks' then require_relative 'core/hooks'
++    when 'invocations' then require_relative 'core/invocations'
++    when 'memoized_helpers' then require_relative 'core/memoized_helpers'
++    when 'metadata' then require_relative 'core/metadata'
++    when 'metadata_filter' then require_relative 'core/metadata_filter'
++    when 'mocking_adapters/flexmock' then require_relative 'core/mocking_adapters/flexmock'
++    when 'mocking_adapters/mocha' then require_relative 'core/mocking_adapters/mocha'
++    when 'mocking_adapters/null' then require_relative 'core/mocking_adapters/null'
++    when 'mocking_adapters/rr' then require_relative 'core/mocking_adapters/rr'
++    when 'mocking_adapters/rspec' then require_relative 'core/mocking_adapters/rspec'
++    when 'notifications' then require_relative 'core/notifications'
++    when 'option_parser' then require_relative 'core/option_parser'
++    when 'ordering' then require_relative 'core/ordering'
++    when 'output_wrapper' then require_relative 'core/output_wrapper'
++    when 'pending' then require_relative 'core/pending'
++    when 'project_initializer' then require_relative 'core/project_initializer'
++    when 'reporter' then require_relative 'core/reporter'
++    when 'ruby_project' then require_relative 'core/ruby_project'
++    when 'runner' then require_relative 'core/runner'
++    when 'set' then require_relative 'core/set'
++    when 'shared_example_group' then require_relative 'core/shared_example_group'
++    when 'shell_escape' then require_relative 'core/shell_escape'
++    when 'version' then require_relative 'core/version'
++    when 'warnings' then require_relative 'core/warnings'
++    when 'world' then require_relative 'core/world'
++    else raise LoadError, "Unknown RSpec core feature: #{file}"
++    end
++  end
++end
+ 
+ %w[
+   version
+@@ -203,7 +263,11 @@
+     # As of rspec 2.14.1, we no longer require `rspec/mocks` and
+     # `rspec/expectations` when `rspec` is required, so we want
+     # to make them available as an autoload.
+-    require MODULES_TO_AUTOLOAD.fetch(name) { return super }
++    case name
++    when :Matchers, :Expectations then require 'rspec/expectations'
++    when :Mocks then require 'rspec/mocks'
++    else return super
++    end
+     ::RSpec.const_get(name)
+   end
+ 
