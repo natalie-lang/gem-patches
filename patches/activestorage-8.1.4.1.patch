@@ -1,0 +1,89 @@
+--- a/lib/active_storage/analyzer/image_analyzer.rb
++++ b/lib/active_storage/analyzer/image_analyzer.rb
+@@ -14,8 +14,8 @@
+   class Analyzer::ImageAnalyzer < Analyzer
+     extend ActiveSupport::Autoload
+ 
+-    autoload :Vips
+-    autoload :ImageMagick
++    autoload :Vips, "active_storage/analyzer/image_analyzer/vips"
++    autoload :ImageMagick, "active_storage/analyzer/image_analyzer/image_magick"
+ 
+     def self.accept?(blob)
+       blob.image?
+--- a/lib/active_storage/attached/changes.rb
++++ b/lib/active_storage/attached/changes.rb
+@@ -5,18 +5,18 @@
+     extend ActiveSupport::Autoload
+ 
+     eager_autoload do
+-      autoload :CreateOne
+-      autoload :CreateMany
+-      autoload :CreateOneOfMany
++      autoload :CreateOne, "active_storage/attached/changes/create_one"
++      autoload :CreateMany, "active_storage/attached/changes/create_many"
++      autoload :CreateOneOfMany, "active_storage/attached/changes/create_one_of_many"
+ 
+-      autoload :DeleteOne
+-      autoload :DeleteMany
++      autoload :DeleteOne, "active_storage/attached/changes/delete_one"
++      autoload :DeleteMany, "active_storage/attached/changes/delete_many"
+ 
+-      autoload :DetachOne
+-      autoload :DetachMany
++      autoload :DetachOne, "active_storage/attached/changes/detach_one"
++      autoload :DetachMany, "active_storage/attached/changes/detach_many"
+ 
+-      autoload :PurgeOne
+-      autoload :PurgeMany
++      autoload :PurgeOne, "active_storage/attached/changes/purge_one"
++      autoload :PurgeMany, "active_storage/attached/changes/purge_many"
+     end
+   end
+ end
+--- a/lib/active_storage/service.rb
++++ b/lib/active_storage/service.rb
+@@ -42,7 +42,7 @@
+   #   )
+   class Service
+     extend ActiveSupport::Autoload
+-    autoload :Configurator
++    autoload :Configurator, "active_storage/service/configurator"
+     attr_accessor :name
+ 
+     class << self
+--- a/lib/active_storage.rb
++++ b/lib/active_storage.rb
+@@ -41,11 +41,11 @@
+ module ActiveStorage
+   extend ActiveSupport::Autoload
+ 
+-  autoload :Attached
+-  autoload :FixtureSet
+-  autoload :Service
+-  autoload :Previewer
+-  autoload :Analyzer
++  autoload :Attached, "active_storage/attached"
++  autoload :FixtureSet, "active_storage/fixture_set"
++  autoload :Service, "active_storage/service"
++  autoload :Previewer, "active_storage/previewer"
++  autoload :Analyzer, "active_storage/analyzer"
+ 
+   mattr_accessor :logger
+   mattr_accessor :verifier
+@@ -391,10 +391,10 @@
+   module Transformers
+     extend ActiveSupport::Autoload
+ 
+-    autoload :Transformer
+-    autoload :NullTransformer
+-    autoload :ImageProcessingTransformer
+-    autoload :Vips
+-    autoload :ImageMagick
++    autoload :Transformer, "active_storage/transformers/transformer"
++    autoload :NullTransformer, "active_storage/transformers/null_transformer"
++    autoload :ImageProcessingTransformer, "active_storage/transformers/image_processing_transformer"
++    autoload :Vips, "active_storage/transformers/vips"
++    autoload :ImageMagick, "active_storage/transformers/image_magick"
+   end
+ end

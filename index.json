@@ -67,6 +67,17 @@
       }
     ]
   },
+  "activestorage": {
+    "minimum_version": "8.1.4.1",
+    "patches": [
+      {
+        "file": "activestorage-8.1.4.1.patch",
+        "versions": [
+          "= 8.1.4.1"
+        ]
+      }
+    ]
+  },
   "activesupport": {
     "minimum_version": "8.1.4.1",
     "patches": [
