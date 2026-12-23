@@ -6,7 +6,13 @@
         "file": "actioncable-8.1.4.1.patch",
         "versions": [
           "= 8.1.4.1"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "8.1.4.1",
+          "globs": [
+            "lib/action_cable/**/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -39,7 +45,13 @@
         "file": "activemodel-8.1.4.1.patch",
         "versions": [
           "= 8.1.4.1"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "8.1.4.1",
+          "globs": [
+            "lib/active_model/validations/*.rb"
+          ]
+        }
       }
     ],
     "checked_through": "2026-11-04T02:47:08.471Z"
@@ -74,7 +86,15 @@
         "file": "coderay-1.1.3.patch",
         "versions": [
           "= 1.1.3"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "1.1.3",
+          "globs": [
+            "lib/coderay/scanners/*.rb",
+            "lib/coderay/encoders/*.rb",
+            "lib/coderay/styles/*.rb"
+          ]
+        }
       }
     ]
   },
@@ -146,7 +166,13 @@
         "file": "rspec-core-3.13.7.patch",
         "versions": [
           "= 3.13.7"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "3.13.7",
+          "globs": [
+            "lib/rspec/core/**/*.rb"
+          ]
+        }
       }
     ],
     "checked_through": "2026-11-06T19:39:52.318Z"
@@ -158,7 +184,14 @@
         "file": "rspec-expectations-3.13.6.patch",
         "versions": [
           "= 3.13.6"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "3.13.6",
+          "globs": [
+            "lib/rspec/expectations/**/*.rb",
+            "lib/rspec/matchers/**/*.rb"
+          ]
+        }
       }
     ],
     "checked_through": "2026-11-06T19:24:37.348Z"
@@ -170,7 +203,13 @@
         "file": "rspec-mocks-3.13.9.patch",
         "versions": [
           "= 3.13.9"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "3.13.9",
+          "globs": [
+            "lib/rspec/mocks/**/*.rb"
+          ]
+        }
       }
     ],
     "checked_through": "2026-11-06T19:03:54.691Z"
@@ -182,7 +221,13 @@
         "file": "rspec-support-3.13.8.patch",
         "versions": [
           "= 3.13.8"
-        ]
+        ],
+        "watch_files": {
+          "reviewed_version": "3.13.8",
+          "globs": [
+            "lib/rspec/support/**/*.rb"
+          ]
+        }
       }
     ],
     "checked_through": "2026-11-06T18:49:40.895Z"

@@ -55,3 +55,43 @@ begin
 rescue RuntimeError => error
   raise unless error.message.start_with?('Ambiguous patches')
 end
+
+require_relative 'open_patch_issues'
+
+watch = { 'reviewed_version' => '1.0', 'globs' => ['lib/**/*.rb', 'lib/nested/*.rb'] }
+watched = old.merge('watch_files' => watch)
+entry = { 'patches' => [watched], 'checked_through' => releases.first['created_at'] }
+baselines = { watch => ['lib/nested/old.rb'] }
+Dir.mktmpdir do |dir|
+  Dir.mkdir("#{dir}/lib")
+  Dir.mkdir("#{dir}/lib/nested")
+  File.write("#{dir}/lib/ignored.txt", '')
+  original = "#{dir}/lib/nested/old.rb"
+  added = "#{dir}/lib/new.rb"
+  File.write(original, '')
+  check = -> { check_watched_files('old.patch', dir, watch, baselines) }
+  raise 'Unrelated change blocked' unless check.call == 'old.patch'
+  File.write(added, '')
+  raise 'Missed addition' unless check.call.last.values_at(:added, :removed) == [['lib/new.rb'], []]
+  File.delete(added)
+  File.delete(original)
+  raise 'Missed removal' unless check.call.last.values_at(:added, :removed) == [[], ['lib/nested/old.rb']]
+
+  2.times do
+    failures = []
+    update_patches('example', entry, releases, failures) do |release, candidates, watches|
+      raise 'Lost watch' unless watches.fetch(candidates.first) == watch
+      path = release['number'] == '1.1' ? added : original
+      File.write(path, '')
+      result = check.call
+      File.delete(path)
+      result
+    end
+    expected = [watched, watched.merge('versions' => ['= 1.2'])]
+    raise entry.inspect unless entry['patches'] == expected
+    raise failures.inspect unless failures.size == 1
+    title, body = patch_issue(JSON.parse(JSON.generate(failures.first)))
+    raise title unless title == 'Review static file list for example 1.1 (Natalie < 0.2)'
+    raise body unless %w[old.patch 1.0 1.1 lib/new.rb lib/nested/old.rb].all? { |text| body.include?(text) }
+  end
+end

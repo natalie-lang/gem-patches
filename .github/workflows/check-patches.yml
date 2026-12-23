@@ -39,18 +39,4 @@ jobs:
       - name: Open issues for patches that need updates
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          failures="$RUNNER_TEMP/patch-failures.json"
-          if jq -e 'length == 0' "$failures" >/dev/null; then
-            exit 0
-          fi
-          titles=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=all&per_page=100" --jq '.[].title')
-          jq -r '.[] | [.name, .version, ((.natalie // []) | join(", "))] | @tsv' "$failures" |
-            while IFS=$'\t' read -r name version natalie; do
-              title="Update the Natalie patch for $name $version"
-              if [[ -n "$natalie" ]]; then title+=" (Natalie $natalie)"; fi
-              if ! grep -Fxq -- "$title" <<< "$titles"; then
-                gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body \
-                  "None of the existing patches applied to [the $name $version release](https://rubygems.org/gems/$name/versions/$version). See the [workflow log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) for patch output."
-              fi
-            done
+        run: ruby scripts/open_patch_issues.rb "$RUNNER_TEMP/patch-failures.json"
