@@ -170,6 +170,23 @@
       }
     ]
   },
+  "regexp_parser": {
+    "minimum_version": "2.13.4",
+    "patches": [
+      {
+        "file": "regexp_parser-2.13.4.patch",
+        "versions": [
+          "= 2.13.4"
+        ],
+        "watch_files": {
+          "reviewed_version": "2.13.4",
+          "globs": [
+            "lib/regexp_parser/syntax/versions/*.rb"
+          ]
+        }
+      }
+    ]
+  },
   "rspec-core": {
     "minimum_version": "3.13.7",
     "patches": [
