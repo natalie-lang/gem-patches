@@ -21,6 +21,17 @@
       }
     ]
   },
+  "activejob": {
+    "minimum_version": "8.1.4.1",
+    "patches": [
+      {
+        "file": "activejob-8.1.4.1.patch",
+        "versions": [
+          "= 8.1.4.1"
+        ]
+      }
+    ]
+  },
   "activemodel": {
     "minimum_version": "8.1.4.1",
     "patches": [

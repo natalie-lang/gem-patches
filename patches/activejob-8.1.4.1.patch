@@ -1,0 +1,109 @@
+--- a/lib/active_job/continuation.rb
++++ b/lib/active_job/continuation.rb
+@@ -186,7 +186,7 @@
+   class Continuation
+     extend ActiveSupport::Autoload
+ 
+-    autoload :Validation
++    autoload :Validation, "active_job/continuation/validation"
+ 
+     # Raised when a job is interrupted, allowing Active Job to requeue it.
+     # This inherits from +Exception+ rather than +StandardError+, so it's not
+--- a/lib/active_job/queue_adapters.rb
++++ b/lib/active_job/queue_adapters.rb
+@@ -112,16 +112,16 @@
+   module QueueAdapters
+     extend ActiveSupport::Autoload
+ 
+-    autoload :AbstractAdapter
+-    autoload :AsyncAdapter
+-    autoload :InlineAdapter
+-    autoload :BackburnerAdapter
+-    autoload :DelayedJobAdapter
+-    autoload :QueueClassicAdapter
+-    autoload :ResqueAdapter
+-    autoload :SidekiqAdapter
+-    autoload :SneakersAdapter
+-    autoload :TestAdapter
++    autoload :AbstractAdapter, "active_job/queue_adapters/abstract_adapter"
++    autoload :AsyncAdapter, "active_job/queue_adapters/async_adapter"
++    autoload :InlineAdapter, "active_job/queue_adapters/inline_adapter"
++    autoload :BackburnerAdapter, "active_job/queue_adapters/backburner_adapter"
++    autoload :DelayedJobAdapter, "active_job/queue_adapters/delayed_job_adapter"
++    autoload :QueueClassicAdapter, "active_job/queue_adapters/queue_classic_adapter"
++    autoload :ResqueAdapter, "active_job/queue_adapters/resque_adapter"
++    autoload :SidekiqAdapter, "active_job/queue_adapters/sidekiq_adapter"
++    autoload :SneakersAdapter, "active_job/queue_adapters/sneakers_adapter"
++    autoload :TestAdapter, "active_job/queue_adapters/test_adapter"
+ 
+     ADAPTER = "Adapter"
+     private_constant :ADAPTER
+--- a/lib/active_job/serializers.rb
++++ b/lib/active_job/serializers.rb
+@@ -8,18 +8,18 @@
+   module Serializers # :nodoc:
+     extend ActiveSupport::Autoload
+ 
+-    autoload :ObjectSerializer
+-    autoload :TimeObjectSerializer
+-    autoload :SymbolSerializer
+-    autoload :DurationSerializer
+-    autoload :DateTimeSerializer
+-    autoload :DateSerializer
+-    autoload :TimeWithZoneSerializer
+-    autoload :TimeSerializer
+-    autoload :ModuleSerializer
+-    autoload :RangeSerializer
+-    autoload :BigDecimalSerializer
+-    autoload :ActionControllerParametersSerializer
++    autoload :ObjectSerializer, "active_job/serializers/object_serializer"
++    autoload :TimeObjectSerializer, "active_job/serializers/time_object_serializer"
++    autoload :SymbolSerializer, "active_job/serializers/symbol_serializer"
++    autoload :DurationSerializer, "active_job/serializers/duration_serializer"
++    autoload :DateTimeSerializer, "active_job/serializers/date_time_serializer"
++    autoload :DateSerializer, "active_job/serializers/date_serializer"
++    autoload :TimeWithZoneSerializer, "active_job/serializers/time_with_zone_serializer"
++    autoload :TimeSerializer, "active_job/serializers/time_serializer"
++    autoload :ModuleSerializer, "active_job/serializers/module_serializer"
++    autoload :RangeSerializer, "active_job/serializers/range_serializer"
++    autoload :BigDecimalSerializer, "active_job/serializers/big_decimal_serializer"
++    autoload :ActionControllerParametersSerializer, "active_job/serializers/action_controller_parameters_serializer"
+ 
+     @serializers = Set.new
+     @serializers_index = {}
+--- a/lib/active_job.rb
++++ b/lib/active_job.rb
+@@ -34,23 +34,23 @@
+ module ActiveJob
+   extend ActiveSupport::Autoload
+ 
+-  autoload :Base
+-  autoload :QueueAdapters
+-  autoload :Arguments
++  autoload :Base, "active_job/base"
++  autoload :QueueAdapters, "active_job/queue_adapters"
++  autoload :Arguments, "active_job/arguments"
+   autoload :DeserializationError, "active_job/arguments"
+   autoload :SerializationError, "active_job/arguments"
+   autoload :UnknownJobClassError, "active_job/core"
+-  autoload :EnqueueAfterTransactionCommit
++  autoload :EnqueueAfterTransactionCommit, "active_job/enqueue_after_transaction_commit"
+ 
+   eager_autoload do
+-    autoload :Continuable
+-    autoload :Continuation
+-    autoload :Serializers
+-    autoload :ConfiguredJob
++    autoload :Continuable, "active_job/continuable"
++    autoload :Continuation, "active_job/continuation"
++    autoload :Serializers, "active_job/serializers"
++    autoload :ConfiguredJob, "active_job/configured_job"
+   end
+ 
+-  autoload :TestCase
+-  autoload :TestHelper
++  autoload :TestCase, "active_job/test_case"
++  autoload :TestHelper, "active_job/test_helper"
+ 
+   ##
+   # :singleton-method: verbose_enqueue_logs
