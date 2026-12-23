@@ -1,0 +1,17 @@
+--- a/lib/method_source.rb
++++ b/lib/method_source.rb
+@@ -1,11 +1,9 @@
+ # (C) John Mair (banisterfiend) 2011
+ # MIT License
+ 
+-direc = File.dirname(__FILE__)
+-
+-require "#{direc}/method_source/version"
+-require "#{direc}/method_source/source_location"
+-require "#{direc}/method_source/code_helpers"
++require_relative "method_source/version"
++require_relative "method_source/source_location"
++require_relative "method_source/code_helpers"
+ 
+ module MethodSource
+   extend MethodSource::CodeHelpers
