@@ -16,6 +16,17 @@
       }
     ]
   },
+  "actionpack": {
+    "minimum_version": "8.1.4.1",
+    "patches": [
+      {
+        "file": "actionpack-8.1.4.1.patch",
+        "versions": [
+          "= 8.1.4.1"
+        ]
+      }
+    ]
+  },
   "actionview": {
     "minimum_version": "8.1.4.1",
     "patches": [
@@ -177,6 +188,17 @@
         "file": "method_source-1.1.0.patch",
         "versions": [
           "= 1.1.0"
+        ]
+      }
+    ]
+  },
+  "railties": {
+    "minimum_version": "8.1.4.1",
+    "patches": [
+      {
+        "file": "railties-8.1.4.1.patch",
+        "versions": [
+          "= 8.1.4.1"
         ]
       }
     ]

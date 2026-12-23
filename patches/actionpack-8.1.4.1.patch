@@ -1,0 +1,276 @@
+--- a/lib/abstract_controller/caching.rb
++++ b/lib/abstract_controller/caching.rb
+@@ -8,7 +8,7 @@
+     extend ActiveSupport::Autoload
+ 
+     eager_autoload do
+-      autoload :Fragments
++      autoload :Fragments, "abstract_controller/caching/fragments"
+     end
+ 
+     module ConfigMethods
+--- a/lib/abstract_controller.rb
++++ b/lib/abstract_controller.rb
+@@ -12,17 +12,17 @@
+   extend ActiveSupport::Autoload
+ 
+   autoload :ActionNotFound, "abstract_controller/base"
+-  autoload :Base
+-  autoload :Caching
+-  autoload :Callbacks
+-  autoload :Collector
++  autoload :Base, "abstract_controller/base"
++  autoload :Caching, "abstract_controller/caching"
++  autoload :Callbacks, "abstract_controller/callbacks"
++  autoload :Collector, "abstract_controller/collector"
+   autoload :DoubleRenderError, "abstract_controller/rendering"
+-  autoload :Helpers
+-  autoload :Logger
+-  autoload :Rendering
+-  autoload :Translation
+-  autoload :AssetPaths
+-  autoload :UrlFor
++  autoload :Helpers, "abstract_controller/helpers"
++  autoload :Logger, "abstract_controller/logger"
++  autoload :Rendering, "abstract_controller/rendering"
++  autoload :Translation, "abstract_controller/translation"
++  autoload :AssetPaths, "abstract_controller/asset_paths"
++  autoload :UrlFor, "abstract_controller/url_for"
+ 
+   def self.eager_load!
+     super
+--- a/lib/action_controller.rb
++++ b/lib/action_controller.rb
+@@ -18,58 +18,58 @@
+ module ActionController
+   extend ActiveSupport::Autoload
+ 
+-  autoload :API
+-  autoload :Base
+-  autoload :Metal
+-  autoload :Renderer
+-  autoload :FormBuilder
++  autoload :API, "action_controller/api"
++  autoload :Base, "action_controller/base"
++  autoload :Metal, "action_controller/metal"
++  autoload :Renderer, "action_controller/renderer"
++  autoload :FormBuilder, "action_controller/form_builder"
+ 
+   eager_autoload do
+-    autoload :Caching
++    autoload :Caching, "action_controller/caching"
+   end
+ 
+   autoload_under "metal" do
+-    autoload :AllowBrowser
+-    autoload :ConditionalGet
+-    autoload :ContentSecurityPolicy
+-    autoload :Cookies
+-    autoload :DataStreaming
+-    autoload :DefaultHeaders
+-    autoload :EtagWithTemplateDigest
+-    autoload :EtagWithFlash
+-    autoload :PermissionsPolicy
+-    autoload :Flash
+-    autoload :Head
+-    autoload :Helpers
+-    autoload :HttpAuthentication
+-    autoload :BasicImplicitRender
+-    autoload :ImplicitRender
+-    autoload :Instrumentation
+-    autoload :Live
+-    autoload :Logging
+-    autoload :MimeResponds
+-    autoload :ParamsWrapper
+-    autoload :RateLimiting
+-    autoload :Redirecting
+-    autoload :Renderers
+-    autoload :Rendering
+-    autoload :RequestForgeryProtection
+-    autoload :Rescue
+-    autoload :Streaming
+-    autoload :StrongParameters
+-    autoload :ParameterEncoding
+-    autoload :Testing
+-    autoload :UrlFor
++    autoload :AllowBrowser, "action_controller/metal/allow_browser"
++    autoload :ConditionalGet, "action_controller/metal/conditional_get"
++    autoload :ContentSecurityPolicy, "action_controller/metal/content_security_policy"
++    autoload :Cookies, "action_controller/metal/cookies"
++    autoload :DataStreaming, "action_controller/metal/data_streaming"
++    autoload :DefaultHeaders, "action_controller/metal/default_headers"
++    autoload :EtagWithTemplateDigest, "action_controller/metal/etag_with_template_digest"
++    autoload :EtagWithFlash, "action_controller/metal/etag_with_flash"
++    autoload :PermissionsPolicy, "action_controller/metal/permissions_policy"
++    autoload :Flash, "action_controller/metal/flash"
++    autoload :Head, "action_controller/metal/head"
++    autoload :Helpers, "action_controller/metal/helpers"
++    autoload :HttpAuthentication, "action_controller/metal/http_authentication"
++    autoload :BasicImplicitRender, "action_controller/metal/basic_implicit_render"
++    autoload :ImplicitRender, "action_controller/metal/implicit_render"
++    autoload :Instrumentation, "action_controller/metal/instrumentation"
++    autoload :Live, "action_controller/metal/live"
++    autoload :Logging, "action_controller/metal/logging"
++    autoload :MimeResponds, "action_controller/metal/mime_responds"
++    autoload :ParamsWrapper, "action_controller/metal/params_wrapper"
++    autoload :RateLimiting, "action_controller/metal/rate_limiting"
++    autoload :Redirecting, "action_controller/metal/redirecting"
++    autoload :Renderers, "action_controller/metal/renderers"
++    autoload :Rendering, "action_controller/metal/rendering"
++    autoload :RequestForgeryProtection, "action_controller/metal/request_forgery_protection"
++    autoload :Rescue, "action_controller/metal/rescue"
++    autoload :Streaming, "action_controller/metal/streaming"
++    autoload :StrongParameters, "action_controller/metal/strong_parameters"
++    autoload :ParameterEncoding, "action_controller/metal/parameter_encoding"
++    autoload :Testing, "action_controller/metal/testing"
++    autoload :UrlFor, "action_controller/metal/url_for"
+   end
+ 
+   autoload_under "api" do
+-    autoload :ApiRendering
++    autoload :ApiRendering, "action_controller/api/api_rendering"
+   end
+ 
+   autoload_at "action_controller/test_case" do
+-    autoload :TestCase
+-    autoload :TestRequest
+-    autoload :TemplateAssertions
++    autoload :TestCase, "action_controller/test_case"
++    autoload :TestRequest, "action_controller/test_case"
++    autoload :TemplateAssertions, "action_controller/test_case"
+   end
+ end
+ 
+--- a/lib/action_dispatch/routing.rb
++++ b/lib/action_dispatch/routing.rb
+@@ -248,13 +248,13 @@
+   module Routing
+     extend ActiveSupport::Autoload
+ 
+-    autoload :Mapper
+-    autoload :RouteSet
++    autoload :Mapper, "action_dispatch/routing/mapper"
++    autoload :RouteSet, "action_dispatch/routing/route_set"
+     eager_autoload do
+-      autoload :RoutesProxy
++      autoload :RoutesProxy, "action_dispatch/routing/routes_proxy"
+     end
+-    autoload :UrlFor
+-    autoload :PolymorphicRoutes
++    autoload :UrlFor, "action_dispatch/routing/url_for"
++    autoload :PolymorphicRoutes, "action_dispatch/routing/polymorphic_routes"
+ 
+     SEPARATORS = %w( / . ? ) # :nodoc:
+     HTTP_METHODS = [:get, :head, :post, :patch, :put, :delete, :options] # :nodoc:
+--- a/lib/action_dispatch.rb
++++ b/lib/action_dispatch.rb
+@@ -52,55 +52,55 @@
+ 
+   eager_autoload do
+     autoload_under "http" do
+-      autoload :ContentSecurityPolicy
++      autoload :ContentSecurityPolicy, "action_dispatch/http/content_security_policy"
+       autoload :InvalidParameterError, "action_dispatch/http/param_error"
+-      autoload :ParamBuilder
+-      autoload :ParamError
++      autoload :ParamBuilder, "action_dispatch/http/param_builder"
++      autoload :ParamError, "action_dispatch/http/param_error"
+       autoload :ParameterTypeError, "action_dispatch/http/param_error"
+       autoload :ParamsTooDeepError, "action_dispatch/http/param_error"
+-      autoload :PermissionsPolicy
+-      autoload :QueryParser
+-      autoload :Request
+-      autoload :Response
++      autoload :PermissionsPolicy, "action_dispatch/http/permissions_policy"
++      autoload :QueryParser, "action_dispatch/http/query_parser"
++      autoload :Request, "action_dispatch/http/request"
++      autoload :Response, "action_dispatch/http/response"
+     end
+   end
+ 
+   autoload_under "middleware" do
+-    autoload :AssumeSSL
+-    autoload :HostAuthorization
+-    autoload :RequestId
+-    autoload :Callbacks
+-    autoload :Cookies
+-    autoload :ActionableExceptions
+-    autoload :DebugExceptions
+-    autoload :DebugLocks
+-    autoload :DebugView
+-    autoload :ExceptionWrapper
+-    autoload :Executor
+-    autoload :Flash
+-    autoload :PublicExceptions
+-    autoload :Reloader
+-    autoload :RemoteIp
+-    autoload :ServerTiming
+-    autoload :ShowExceptions
+-    autoload :SSL
+-    autoload :Static
++    autoload :AssumeSSL, "action_dispatch/middleware/assume_ssl"
++    autoload :HostAuthorization, "action_dispatch/middleware/host_authorization"
++    autoload :RequestId, "action_dispatch/middleware/request_id"
++    autoload :Callbacks, "action_dispatch/middleware/callbacks"
++    autoload :Cookies, "action_dispatch/middleware/cookies"
++    autoload :ActionableExceptions, "action_dispatch/middleware/actionable_exceptions"
++    autoload :DebugExceptions, "action_dispatch/middleware/debug_exceptions"
++    autoload :DebugLocks, "action_dispatch/middleware/debug_locks"
++    autoload :DebugView, "action_dispatch/middleware/debug_view"
++    autoload :ExceptionWrapper, "action_dispatch/middleware/exception_wrapper"
++    autoload :Executor, "action_dispatch/middleware/executor"
++    autoload :Flash, "action_dispatch/middleware/flash"
++    autoload :PublicExceptions, "action_dispatch/middleware/public_exceptions"
++    autoload :Reloader, "action_dispatch/middleware/reloader"
++    autoload :RemoteIp, "action_dispatch/middleware/remote_ip"
++    autoload :ServerTiming, "action_dispatch/middleware/server_timing"
++    autoload :ShowExceptions, "action_dispatch/middleware/show_exceptions"
++    autoload :SSL, "action_dispatch/middleware/ssl"
++    autoload :Static, "action_dispatch/middleware/static"
+   end
+ 
+-  autoload :Constants
+-  autoload :Journey
++  autoload :Constants, "action_dispatch/constants"
++  autoload :Journey, "action_dispatch/journey"
+   autoload :MiddlewareStack, "action_dispatch/middleware/stack"
+-  autoload :Routing
++  autoload :Routing, "action_dispatch/routing"
+ 
+   module Http
+     extend ActiveSupport::Autoload
+ 
+-    autoload :Cache
+-    autoload :Headers
+-    autoload :MimeNegotiation
+-    autoload :Parameters
++    autoload :Cache, "action_dispatch/http/cache"
++    autoload :Headers, "action_dispatch/http/headers"
++    autoload :MimeNegotiation, "action_dispatch/http/mime_negotiation"
++    autoload :Parameters, "action_dispatch/http/parameters"
+     autoload :UploadedFile, "action_dispatch/http/upload"
+-    autoload :URL
++    autoload :URL, "action_dispatch/http/url"
+   end
+ 
+   module Session
+@@ -127,13 +127,13 @@
+   mattr_accessor :test_app
+ 
+   autoload_under "testing" do
+-    autoload :Assertions
+-    autoload :Integration
++    autoload :Assertions, "action_dispatch/testing/assertions"
++    autoload :Integration, "action_dispatch/testing/integration"
+     autoload :IntegrationTest, "action_dispatch/testing/integration"
+-    autoload :TestProcess
+-    autoload :TestRequest
+-    autoload :TestResponse
+-    autoload :AssertionResponse
++    autoload :TestProcess, "action_dispatch/testing/test_process"
++    autoload :TestRequest, "action_dispatch/testing/test_request"
++    autoload :TestResponse, "action_dispatch/testing/test_response"
++    autoload :AssertionResponse, "action_dispatch/testing/assertion_response"
+   end
+ 
+   autoload :SystemTestCase, "action_dispatch/system_test_case"

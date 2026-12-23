@@ -1,0 +1,36 @@
+--- a/lib/rails/command.rb
++++ b/lib/rails/command.rb
+@@ -11,8 +11,8 @@
+   module Command
+     extend ActiveSupport::Autoload
+ 
+-    autoload :Behavior
+-    autoload :Base
++    autoload :Behavior, "rails/command/behavior"
++    autoload :Base, "rails/command/base"
+ 
+     class CorrectableNameError < StandardError # :nodoc:
+       attr_reader :name
+--- a/lib/rails.rb
++++ b/lib/rails.rb
+@@ -26,14 +26,14 @@
+   extend ActiveSupport::Autoload
+   extend ActiveSupport::Benchmarkable
+ 
+-  autoload :Info
+-  autoload :InfoController
+-  autoload :MailersController
+-  autoload :WelcomeController
++  autoload :Info, "rails/info"
++  autoload :InfoController, "rails/info_controller"
++  autoload :MailersController, "rails/mailers_controller"
++  autoload :WelcomeController, "rails/welcome_controller"
+ 
+   eager_autoload do
+-    autoload :HealthController
+-    autoload :PwaController
++    autoload :HealthController, "rails/health_controller"
++    autoload :PwaController, "rails/pwa_controller"
+   end
+ 
+   class << self
