@@ -61,18 +61,6 @@
     ],
     "checked_through": "2026-12-16T12:31:02.083Z"
   },
-  "rexml": {
-    "minimum_version": "3.5.1",
-    "patches": [
-      {
-        "file": "rexml-3.5.1.patch",
-        "versions": [
-          "= 3.5.1"
-        ]
-      }
-    ],
-    "checked_through": "2026-12-21T14:06:32.091Z"
-  },
   "rspec-core": {
     "minimum_version": "3.13.7",
     "patches": [
