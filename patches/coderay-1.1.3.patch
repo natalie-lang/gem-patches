@@ -1,0 +1,37 @@
+--- a/lib/coderay.rb
++++ b/lib/coderay.rb
+@@ -137,24 +137,24 @@
+   autoload :VERSION, 'coderay/version'
+   
+   # helpers
+-  autoload :FileType,    coderay_path('helpers', 'file_type')
++  autoload :FileType,    'coderay/helpers/file_type'
+   
+   # Tokens
+-  autoload :Tokens,      coderay_path('tokens')
+-  autoload :TokensProxy, coderay_path('tokens_proxy')
+-  autoload :TokenKinds,  coderay_path('token_kinds')
++  autoload :Tokens,      'coderay/tokens'
++  autoload :TokensProxy, 'coderay/tokens_proxy'
++  autoload :TokenKinds,  'coderay/token_kinds'
+   
+   # Plugin system
+-  autoload :PluginHost,  coderay_path('helpers', 'plugin_host')
+-  autoload :Plugin,      coderay_path('helpers', 'plugin')
++  autoload :PluginHost,  'coderay/helpers/plugin_host'
++  autoload :Plugin,      'coderay/helpers/plugin'
+   
+   # Plugins
+-  autoload :Scanners,    coderay_path('scanners')
+-  autoload :Encoders,    coderay_path('encoders')
+-  autoload :Styles,      coderay_path('styles')
++  autoload :Scanners,    'coderay/scanners'
++  autoload :Encoders,    'coderay/encoders'
++  autoload :Styles,      'coderay/styles'
+   
+   # convenience access and reusable Encoder/Scanner pair
+-  autoload :Duo,         coderay_path('duo')
++  autoload :Duo,         'coderay/duo'
+   
+   class << self
+     
