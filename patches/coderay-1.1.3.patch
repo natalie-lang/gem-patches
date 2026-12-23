@@ -1,3 +1,174 @@
+--- a/lib/coderay/encoders/html.rb
++++ b/lib/coderay/encoders/html.rb
+@@ -119,9 +119,9 @@
+       :hint => false,
+     }
+     
+-    autoload :Output,    CodeRay.coderay_path('encoders', 'html', 'output')
+-    autoload :CSS,       CodeRay.coderay_path('encoders', 'html', 'css')
+-    autoload :Numbering, CodeRay.coderay_path('encoders', 'html', 'numbering')
++    autoload :Output,    'coderay/encoders/html/output'
++    autoload :CSS,       'coderay/encoders/html/css'
++    autoload :Numbering, 'coderay/encoders/html/numbering'
+     
+     attr_reader :css
+     
+--- a/lib/coderay/encoders.rb
++++ b/lib/coderay/encoders.rb
+@@ -12,7 +12,7 @@
+     extend PluginHost
+     plugin_path File.dirname(__FILE__), 'encoders'
+     
+-    autoload :Encoder, CodeRay.coderay_path('encoders', 'encoder')
++    autoload :Encoder, 'coderay/encoders/encoder'
+     
+   end
+ end
+--- a/lib/coderay/helpers/plugin_host.rb
++++ b/lib/coderay/helpers/plugin_host.rb
+@@ -157,15 +157,70 @@
+     #
+     # This is done automatically when plugin_path is called.
+     def load_plugin_map
+-      mapfile = path_to '_map'
+-      if File.exist? mapfile
+-        require mapfile
+-        true
++      load_plugin_file('_map')
++    end
++
++    def load_plugin_file(id)
++      case [File.basename(plugin_path), id.to_s]
++      when ['encoders', '_map'] then require 'coderay/encoders/_map'
++      when ['encoders', 'comment_filter'] then require 'coderay/encoders/comment_filter'
++      when ['encoders', 'count'] then require 'coderay/encoders/count'
++      when ['encoders', 'debug'] then require 'coderay/encoders/debug'
++      when ['encoders', 'debug_lint'] then require 'coderay/encoders/debug_lint'
++      when ['encoders', 'div'] then require 'coderay/encoders/div'
++      when ['encoders', 'encoder'] then require 'coderay/encoders/encoder'
++      when ['encoders', 'filter'] then require 'coderay/encoders/filter'
++      when ['encoders', 'html'] then require 'coderay/encoders/html'
++      when ['encoders', 'json'] then require 'coderay/encoders/json'
++      when ['encoders', 'lines_of_code'] then require 'coderay/encoders/lines_of_code'
++      when ['encoders', 'lint'] then require 'coderay/encoders/lint'
++      when ['encoders', 'null'] then require 'coderay/encoders/null'
++      when ['encoders', 'page'] then require 'coderay/encoders/page'
++      when ['encoders', 'span'] then require 'coderay/encoders/span'
++      when ['encoders', 'statistic'] then require 'coderay/encoders/statistic'
++      when ['encoders', 'terminal'] then require 'coderay/encoders/terminal'
++      when ['encoders', 'text'] then require 'coderay/encoders/text'
++      when ['encoders', 'token_kind_filter'] then require 'coderay/encoders/token_kind_filter'
++      when ['encoders', 'xml'] then require 'coderay/encoders/xml'
++      when ['encoders', 'yaml'] then require 'coderay/encoders/yaml'
++      when ['scanners', '_map'] then require 'coderay/scanners/_map'
++      when ['scanners', 'c'] then require 'coderay/scanners/c'
++      when ['scanners', 'clojure'] then require 'coderay/scanners/clojure'
++      when ['scanners', 'cpp'] then require 'coderay/scanners/cpp'
++      when ['scanners', 'css'] then require 'coderay/scanners/css'
++      when ['scanners', 'debug'] then require 'coderay/scanners/debug'
++      when ['scanners', 'delphi'] then require 'coderay/scanners/delphi'
++      when ['scanners', 'diff'] then require 'coderay/scanners/diff'
++      when ['scanners', 'erb'] then require 'coderay/scanners/erb'
++      when ['scanners', 'go'] then require 'coderay/scanners/go'
++      when ['scanners', 'groovy'] then require 'coderay/scanners/groovy'
++      when ['scanners', 'haml'] then require 'coderay/scanners/haml'
++      when ['scanners', 'html'] then require 'coderay/scanners/html'
++      when ['scanners', 'java'] then require 'coderay/scanners/java'
++      when ['scanners', 'java_script'] then require 'coderay/scanners/java_script'
++      when ['scanners', 'json'] then require 'coderay/scanners/json'
++      when ['scanners', 'lua'] then require 'coderay/scanners/lua'
++      when ['scanners', 'php'] then require 'coderay/scanners/php'
++      when ['scanners', 'python'] then require 'coderay/scanners/python'
++      when ['scanners', 'raydebug'] then require 'coderay/scanners/raydebug'
++      when ['scanners', 'ruby'] then require 'coderay/scanners/ruby'
++      when ['scanners', 'sass'] then require 'coderay/scanners/sass'
++      when ['scanners', 'scanner'] then require 'coderay/scanners/scanner'
++      when ['scanners', 'sql'] then require 'coderay/scanners/sql'
++      when ['scanners', 'taskpaper'] then require 'coderay/scanners/taskpaper'
++      when ['scanners', 'text'] then require 'coderay/scanners/text'
++      when ['scanners', 'xml'] then require 'coderay/scanners/xml'
++      when ['scanners', 'yaml'] then require 'coderay/scanners/yaml'
++      when ['styles', '_map'] then require 'coderay/styles/_map'
++      when ['styles', 'alpha'] then require 'coderay/styles/alpha'
++      when ['styles', 'style'] then require 'coderay/styles/style'
+       else
+-        false
+-      end
+-    end
+-    
++        return false if id == '_map'
++        require path_to(id)
++      end
++      true
++    end
++
+   protected
+     
+     # Return a plugin hash that automatically loads plugins.
+@@ -174,7 +229,7 @@
+         id = validate_id(plugin_id)
+         path = path_to id
+         begin
+-          require path
++          load_plugin_file(id)
+         rescue LoadError => boom
+           if h.has_key?(:default)
+             h[:default]
+--- a/lib/coderay/scanners/java.rb
++++ b/lib/coderay/scanners/java.rb
+@@ -6,7 +6,7 @@
+     
+     register_for :java
+     
+-    autoload :BuiltinTypes, CodeRay.coderay_path('scanners', 'java', 'builtin_types')
++    autoload :BuiltinTypes, 'coderay/scanners/java/builtin_types'
+     
+     # http://java.sun.com/docs/books/tutorial/java/nutsandbolts/_keywords.html
+     KEYWORDS = %w[
+--- a/lib/coderay/scanners/ruby.rb
++++ b/lib/coderay/scanners/ruby.rb
+@@ -13,8 +13,8 @@
+     register_for :ruby
+     file_extension 'rb'
+     
+-    autoload :Patterns,    CodeRay.coderay_path('scanners', 'ruby', 'patterns')
+-    autoload :StringState, CodeRay.coderay_path('scanners', 'ruby', 'string_state')
++    autoload :Patterns,    'coderay/scanners/ruby/patterns'
++    autoload :StringState, 'coderay/scanners/ruby/string_state'
+     
+     def interpreted_string_state
+       StringState.new :string, true, '"'
+--- a/lib/coderay/scanners.rb
++++ b/lib/coderay/scanners.rb
+@@ -2,7 +2,7 @@
+ 
+ module CodeRay
+   
+-  autoload :WordList, coderay_path('helpers', 'word_list')
++  autoload :WordList, 'coderay/helpers/word_list'
+   
+   # = Scanners
+   #
+@@ -20,7 +20,7 @@
+     extend PluginHost
+     plugin_path File.dirname(__FILE__), 'scanners'
+     
+-    autoload :Scanner, CodeRay.coderay_path('scanners', 'scanner')
++    autoload :Scanner, 'coderay/scanners/scanner'
+     
+   end
+   
+--- a/lib/coderay/styles.rb
++++ b/lib/coderay/styles.rb
+@@ -8,7 +8,7 @@
+     extend PluginHost
+     plugin_path File.dirname(__FILE__), 'styles'
+     
+-    autoload :Style, CodeRay.coderay_path('styles', 'style')
++    autoload :Style, 'coderay/styles/style'
+     
+   end
+   
 --- a/lib/coderay.rb
 +++ b/lib/coderay.rb
 @@ -137,24 +137,24 @@
