@@ -121,6 +121,17 @@
     ],
     "checked_through": "2026-11-06T18:49:40.895Z"
   },
+  "rubocop-ast": {
+    "minimum_version": "1.54.0",
+    "patches": [
+      {
+        "file": "rubocop-ast-1.54.0.patch",
+        "versions": [
+          "= 1.54.0"
+        ]
+      }
+    ]
+  },
   "sinatra": {
     "minimum_version": "2.0.2",
     "patches": [
